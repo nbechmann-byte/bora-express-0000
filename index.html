@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BORA-EXPRESS 00:00 — La Tournée Fantôme</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Animated Night Sky & Passing Scenery Canvas -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+  <!-- Title / Start Overlay -->
+  <div id="title-screen" class="overlay active">
+    <div class="title-card glass-panel">
+      <div class="badge-pill">EXPÉRIENCE INTERACTIVE • TOURNÉE SECRÈTE</div>
+      <h1 class="game-title">
+        <span class="title-bora">BORA-EXPRESS</span>
+        <span class="title-clock">00:00</span>
+      </h1>
+      <p class="title-subtitle">Le Train des 7 Wagons — Backstage World Tour</p>
+      <p class="title-desc">
+        Minuit sonne. À bord du train de nuit violet qui relie <strong>Séoul, Tokyo, Paris, Londres, New York et Los Angeles</strong> jusqu'au <strong>Stade Mikrokosmos</strong>, sept incidents backstage menacent le concert final.<br />
+        Inspecte chaque wagon, collecte les artefacts de tournée et résous les énigmes avant le lever de rideau.
+      </p>
+      <div class="title-actions">
+        <button id="btn-start-new" class="btn btn-primary btn-lg">
+          <span>✦ Monter à bord</span>
+        </button>
+        <button id="btn-continue" class="btn btn-secondary btn-lg hidden">
+          <span>↻ Reprendre le voyage</span>
+        </button>
+      </div>
+      <div class="title-meta">
+        <span>7 Wagons • 7 Villes • 7 Énigmes uniques</span>
+        <span>•</span>
+        <span>Audio synthétisé intégré</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Game Interface -->
+  <div id="game-shell" class="game-shell hidden">
+    <!-- Top Backstage HUD -->
+    <header class="hud-bar glass-panel">
+      <div class="hud-brand">
+        <span class="hud-logo">✦ BORA-EXPRESS</span>
+        <span id="hud-city-badge" class="city-badge">Wagon 1/7 • Séoul</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-chip" title="Horloge Backstage — Avant le lever de rideau à 04:00">
+          <span class="stat-label">HEURE</span>
+          <span id="hud-clock" class="stat-value mono">00:00</span>
+        </div>
+        <div class="stat-chip" title="Harmonie de la Tournée">
+          <span class="stat-label">HARMONIE</span>
+          <div class="harmony-bar-wrap">
+            <div id="hud-harmony-fill" class="harmony-bar-fill" style="width: 70%"></div>
+          </div>
+          <span id="hud-harmony-val" class="stat-value mono">70%</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-map" class="btn btn-ghost btn-sm" title="Voir la carte de la tournée">
+          🗺️ Tournée
+        </button>
+        <button id="btn-hint" class="btn btn-ghost btn-sm" title="Appeler le Tour Manager (Radio)">
+          📻 Indice
+        </button>
+        <button id="btn-sound" class="btn btn-ghost btn-sm" title="Activer / couper le son">
+          🔊 Son
+        </button>
+        <button id="btn-reset" class="btn btn-ghost btn-sm" title="Recommencer la partie">
+          ↺
+        </button>
+      </div>
+    </header>
+
+    <!-- Train Progress Bar (7 Wagons) -->
+    <nav class="train-track glass-panel" aria-label="Progression des wagons">
+      <div id="train-wagons-bar" class="train-wagons-bar"></div>
+    </nav>
+
+    <!-- Main Play Area: Interactive Scene + Side Panel -->
+    <main class="play-grid">
+      <!-- Left / Center: Illustrated Interactive Wagon Scene -->
+      <section class="scene-card glass-panel">
+        <div class="scene-header">
+          <div>
+            <div id="wagon-era" class="wagon-era">Ère HYYH • Spring Day</div>
+            <h2 id="wagon-title" class="wagon-title">Le Wagon-Dortoir des Souvenirs</h2>
+          </div>
+          <span id="wagon-status-pill" class="status-pill status-locked">🔒 Incident actif</span>
+        </div>
+
+        <!-- Interactive SVG Scene Container -->
+        <div id="wagon-scene" class="wagon-scene" role="region" aria-label="Intérieur du wagon interactif">
+          <!-- Dynamically populated SVG scene + hotspots -->
+        </div>
+
+        <!-- Dialogue / Narrative Box -->
+        <div id="dialogue-box" class="dialogue-box">
+          <div id="dialogue-speaker" class="dialogue-speaker">RADIO BACKSTAGE</div>
+          <p id="dialogue-text" class="dialogue-text">
+            Clique sur les éléments lumineux du wagon pour enquêter sur l'incident.
+          </p>
+        </div>
+      </section>
+
+      <!-- Right: Mission Brief, Clues & Inventory -->
+      <aside class="side-column">
+        <!-- Mission Card -->
+        <div class="side-card glass-panel">
+          <div class="side-card-title">📋 Incident Backstage</div>
+          <p id="mission-desc" class="mission-desc"></p>
+          <button id="btn-open-puzzle" class="btn btn-primary btn-full">
+            ⚡ Ouvrir le terminal d'énigme
+          </button>
+          <button id="btn-next-wagon" class="btn btn-success btn-full hidden">
+            🚆 Passer au wagon suivant →
+          </button>
+        </div>
+
+        <!-- Discovered Clues in Current Wagon -->
+        <div class="side-card glass-panel">
+          <div class="side-card-title">🔍 Indices du wagon (<span id="clues-count">0/0</span>)</div>
+          <ul id="clues-list" class="clues-list"></ul>
+        </div>
+
+        <!-- Tour Artifacts Inventory -->
+        <div class="side-card glass-panel">
+          <div class="side-card-title">✨ Artefacts de Tournée (<span id="artifacts-count">0/6</span>)</div>
+          <div id="inventory-grid" class="inventory-grid"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Puzzle Modal -->
+  <div id="puzzle-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <div>
+          <div id="puzzle-subtitle" class="modal-subtitle">TERMINAL BACKSTAGE</div>
+          <h3 id="puzzle-title" class="modal-title">Énigme du Wagon</h3>
+        </div>
+        <button id="btn-close-puzzle" class="btn btn-ghost btn-sm" aria-label="Fermer">✕</button>
+      </div>
+      <p id="puzzle-instructions" class="modal-instructions"></p>
+      <div id="puzzle-body" class="puzzle-body"></div>
+      <div id="puzzle-feedback" class="puzzle-feedback"></div>
+    </div>
+  </div>
+
+  <!-- World Tour Map Modal -->
+  <div id="map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-wide glass-panel">
+      <div class="modal-header">
+        <div>
+          <div class="modal-subtitle">ITINÉRAIRE DU BORA-EXPRESS</div>
+          <h3 class="modal-title">Carte de la Tournée Mondiale</h3>
+        </div>
+        <button id="btn-close-map" class="btn btn-ghost btn-sm" aria-label="Fermer">✕</button>
+      </div>
+      <div id="tour-map-container" class="tour-map-container"></div>
+    </div>
+  </div>
+
+  <!-- Victory / Finale Overlay -->
+  <div id="victory-screen" class="overlay hidden">
+    <div class="victory-card glass-panel">
+      <div class="badge-pill badge-gold">✦ RIDEAU LEVÉ • STADE MIKROKOSMOS ✦</div>
+      <h2 class="victory-title">Le Concert Peut Commencer !</h2>
+      <p class="victory-subtitle">
+        Grâce à toi, les 70 000 Army Bombs s'illuminent d'un violet éclatant. La nuit s'efface devant une mer d'étoiles.
+      </p>
+      <div class="victory-stats">
+        <div class="v-stat">
+          <span class="v-label">Heure d'arrivée</span>
+          <span id="final-clock" class="v-val mono">01:15</span>
+        </div>
+        <div class="v-stat">
+          <span class="v-label">Harmonie finale</span>
+          <span id="final-harmony" class="v-val mono">98%</span>
+        </div>
+        <div class="v-stat">
+          <span class="v-label">Rang Backstage</span>
+          <span id="final-rank" class="v-val">Légende Bora</span>
+        </div>
+      </div>
+      <div class="victory-artifacts" id="final-artifacts"></div>
+      <div class="title-actions">
+        <button id="btn-replay" class="btn btn-primary btn-lg">✦ Rejouer la tournée</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="puzzles.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
