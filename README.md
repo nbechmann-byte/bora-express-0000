@@ -1,14 +1,15 @@
 # ✦ BORA-EXPRESS 00:00 — La Tournée Fantôme
 
-Jeu d'aventure web interactif dans l'univers de BTS mêlant escape game ferroviaire (*Le Train des 7 Wagons*) et enquête backstage autour du monde (*Backstage 00:00*).
+Jeu d'aventure et d'arcade web interactif dans l'univers de BTS mêlant exploration 2D ferroviaire (*Le Train des 7 Wagons*) et défis backstage autour du monde (*Backstage 00:00*).
 
 ## 🎮 Comment jouer
-1. Ouvre `index.html` (ou le lien GitHub Pages) dans un navigateur moderne.
-2. Explore les **7 wagons** correspondant à **7 étapes de tournée** (Séoul, Tokyo, Paris, Londres, New York, Los Angeles et le Stade Mikrokosmos).
-3. Clique sur les points lumineux de chaque wagon pour récolter les indices backstage, ouvre le terminal d'énigme pour récupérer l'artefact de l'étape, puis avance jusqu'à la locomotive finale pour lancer le lever de rideau `00:00`.
-
-## ✨ Fonctionnalités
-- 7 wagons illustrés en SVG interactif avec 7 mini-jeux/énigmes uniques (cadenas, miroirs optiques, synthétiseur musical, setlist, disjoncteurs, oscilloscope 52 Hz, console finale)
-- Synthétiseur Web Audio intégré (ambiance dream-pop + effets sonores)
-- Carte interactive de la tournée mondiale et sauvegarde automatique (`localStorage`)
-- 100% statique (HTML / CSS / JS pur — aucun build requis)
+1. **Déplace ton personnage** dans chaque wagon avec **ZQSD / Flèches**, le **D-pad tactile** ou un **clic/tap** sur le sol.
+2. **Ramasse les étoiles dorées (★)** pour augmenter ton score et ton Harmonie, et approche-toi des personnages/objets pour interagir (`E` / `Espace`).
+3. **Réussis les 7 mini-jeux d'adresse, de rythme et de réflexes** :
+   - **Wagon 1 (Séoul)** : *Chasse aux Pétales Smeraldo* (attrape & esquive)
+   - **Wagon 2 (Tokyo)** : *Rayon de Scène* (visée laser & rebonds sur miroirs)
+   - **Wagon 3 (Paris)** : *Rythme du Stade* (jeu de rythme 4 pistes `D F J K`)
+   - **Wagon 4 (Londres)** : *Labyrinthe des Ombres* (infiltration & esquive de faisceaux)
+   - **Wagon 5 (New York)** : *Surcharge Néon* (timing de précision sur 4 circuits)
+   - **Wagon 6 (Los Angeles)** : *Vol de la Baleine 52 Hz* (vol arcade à travers les anneaux)
+   - **Wagon 7 (Mikrokosmos)** : *Feux d'Artifice 00:00* (final musical interactif)

@@ -473,22 +473,124 @@ body {
   color: #a7f3d0;
 }
 
-/* Interactive Wagon Scene */
-.wagon-scene {
+/* Interactive 2D Playable Wagon Canvas */
+.wagon-scene-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 16 / 9;
   border-radius: var(--radius-md);
   overflow: hidden;
-  border: 1px solid rgba(192, 132, 252, 0.28);
+  border: 1px solid rgba(192, 132, 252, 0.35);
   background: #0b071e;
   user-select: none;
+  touch-action: none;
 }
 
-.wagon-scene svg {
+#wagon-canvas {
   width: 100%;
-  height: 100%;
+  height: auto;
   display: block;
+  cursor: crosshair;
+}
+
+.controls-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(7, 5, 20, 0.88);
+  border-top: 1px solid rgba(192, 132, 252, 0.2);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.touch-pad-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dpad {
+  display: flex;
+  gap: 6px;
+}
+
+.dpad-btn {
+  width: 40px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  background: rgba(168, 85, 247, 0.16);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  cursor: pointer;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.dpad-btn:active,
+.dpad-btn.pressed {
+  background: rgba(244, 114, 182, 0.45);
+  transform: scale(0.95);
+}
+
+.modal-game {
+  max-width: 680px;
+}
+
+.mini-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-sm);
+  background: #060314;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  touch-action: none;
+}
+
+.mini-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+
+.mini-controls-row {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.rhythm-keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.rhythm-key-btn {
+  padding: 12px 6px;
+  border-radius: var(--radius-sm);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  font-family: inherit;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.08s ease, filter 0.1s ease;
+}
+
+.rhythm-key-btn:active,
+.rhythm-key-btn.hit {
+  transform: scale(0.94);
+  filter: brightness(1.4);
 }
 
 .scene-hotspot {

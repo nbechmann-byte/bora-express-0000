@@ -1,4 +1,4 @@
-// BORA-EXPRESS 00:00 — Data for the 7 Wagons, Interactive Hotspots & Unique Puzzles
+// BORA-EXPRESS 00:00 — 7 Wagons Data & 7 Real-Time Arcade Mini-Games
 
 window.WAGONS = [
   {
@@ -9,49 +9,34 @@ window.WAGONS = [
     palette: ['#1e1145', '#4c1d95', '#f472b6'],
     weather: 'snow',
     mission:
-      "La mallette contenant la fleur Smeraldo et le billet de départ est verrouillée par un cadenas à 4 chiffres. Explore le wagon pour retrouver la date fondatrice.",
-    hint: "Radio Tour Manager : « Assemble les 4 chiffres trouvés sur le calendrier, le billet de train, le polaroïd et le carnet : 0 - 6 - 1 - 3. »",
+      "Le vent d'hiver a dispersé les pétales Smeraldo ! Déplace la lanterne pour attraper 10 pétales lumineux tout en évitant les rafales glacées.",
+    hint: "Astuce : Glisse la souris / le doigt sur l'écran (ou utilise ← →) pour déplacer la lanterne sous les pétales roses 🌸 et esquive les éclats bleus ❄️ !",
     artifact: { id: 'smeraldo', icon: '🌸', name: 'Fleur Smeraldo' },
     hotspots: [
       {
-        id: 'h1-calendar',
-        x: 150, y: 120, r: 34,
-        label: 'Calendrier mural',
-        speaker: 'CALENDRIER D’ARCHIVES',
-        text: "Le mois de JUIN (06) est entouré à l’encre violette avec la mention : « Le jour où le train a quitté la gare pour la première fois. »",
-        clue: 'Chiffres 1 & 2 : le mois de juin → 06'
+        id: 'h1-calendar', x: 165, y: 275, label: 'Calendrier',
+        speaker: 'ARCHIVES DE SÉOUL',
+        text: "Le 13 juin est entouré en violet. Une brise hivernale s'engouffre par la fenêtre entrouverte.",
+        clue: 'Indice : Les pétales Smeraldo brillent en rose dans la neige.'
       },
       {
-        id: 'h1-polaroid',
-        x: 340, y: 210, r: 34,
-        label: 'Polaroïd sur la table',
-        speaker: 'PHOTO POLAROÏD',
-        text: "Sept silhouettes face à l’océan au lever du jour. Au dos, une note griffonnée : « Un seul cœur pour sept voyageurs (chiffre 1). »",
-        clue: 'Chiffre 3 : « Un seul cœur » → 1'
+        id: 'h1-crew', x: 410, y: 310, label: 'Accessoiriste',
+        speaker: 'MIN-JI (ACCESSOIRISTE)',
+        text: "« Vite ! Nos pétales Smeraldo s'envolent ! Prends la lanterne violette au bout du wagon et rattrape-en 10 ! »",
+        clue: 'Mission : Attraper 10 pétales sans geler la lanterne.'
       },
       {
-        id: 'h1-ticket',
-        x: 540, y: 145, r: 34,
-        label: 'Billet de train ancien',
-        speaker: 'BILLET BORA-EXPRESS',
-        text: "Billet composté voie n°3 : « Départ le 13 du mois, minuit pile. Ne manquez pas le printemps. »",
-        clue: 'Chiffres 3 & 4 : le jour du départ → 13'
-      },
-      {
-        id: 'h1-case',
-        x: 685, y: 275, r: 38,
-        label: 'Mallette verrouillée',
-        speaker: 'MALLETTE SMERALDO',
-        text: "Un cadenas doré à 4 rouleaux bloque l’ouverture. Clique sur « Ouvrir le terminal d’énigme » pour entrer le code.",
-        clue: 'Terminal : Cadenas à 4 chiffres sur la mallette',
+        id: 'h1-terminal', x: 660, y: 295, label: 'Lanterne Smeraldo',
+        speaker: 'DÉFI • CHASSE AUX PÉTALES',
+        text: "Prêt·e ? Lance le mini-jeu d'adresse pour attraper les pétales Smeraldo !",
+        clue: 'Mini-jeu : Chasse aux Pétales Smeraldo',
         opensPuzzle: true
       }
     ],
     puzzle: {
-      type: 'padlock',
-      title: 'Cadenas de la Mallette Smeraldo',
-      instructions: 'Règle les 4 rouleaux sur la date secrète (MMJJ) révélée par les indices du wagon.',
-      code: [0, 6, 1, 3]
+      type: 'catch_petals',
+      title: 'Chasse aux Pétales Smeraldo',
+      instructions: 'Déplace la lanterne (← → / Q D ou glisser souris/doigt) pour attraper 10 pétales 🌸 et éviter les rafales ❄️ !'
     }
   },
   {
@@ -62,41 +47,34 @@ window.WAGONS = [
     palette: ['#1a0b2e', '#78350f', '#fbbf24'],
     weather: 'rain',
     mission:
-      "Les 4 miroirs-prismes de la cabine costumes sont désalignés. Aligne le faisceau doré pour révéler la broderie d’ouverture du concert de Tokyo.",
-    hint: "Radio Tour Manager : « Oriente les 4 miroirs sur les angles notés dans le carnet du styliste : 45°, 135°, 45° et 90°. »",
+      "Vise avec le projecteur doré et utilise les rebonds sur les miroirs pour charger les 3 Cristaux Wings en évitant l'ombre mobile.",
+    hint: "Astuce : Déplace la souris/le doigt dans la zone (ou ← →) pour orienter le rayon doré et maintenir le faisceau sur chacun des 3 cristaux !",
     artifact: { id: 'prism', icon: '🪞', name: 'Prisme Doré' },
     hotspots: [
       {
-        id: 'h2-sketch',
-        x: 170, y: 260, r: 34,
-        label: 'Carnet de croquis',
-        speaker: 'CARNET DU STYLISTE',
-        text: "Croquis d’une veste brodée d’ailes dorées. En marge : « Miroir 1 = 45° • Miroir 2 = 135° pour traverser la salle. »",
-        clue: 'Miroirs 1 & 2 : 45° et 135°'
+        id: 'h2-stylist', x: 185, y: 295, label: 'Styliste',
+        speaker: 'HARU (STYLISTE)',
+        text: "« Les broderies dorées ne s'activent que si le rayon laser charge les 3 cristaux Wings ! Attention au rideau d'ombre qui bouge. »",
+        clue: 'Les 3 cristaux doivent être chargés à 100%.'
       },
       {
-        id: 'h2-costume',
-        x: 410, y: 175, r: 38,
-        label: 'Portant de costumes',
-        speaker: 'COSTUME DE SCÈNE',
-        text: "Le tissu noir scintille dès qu’un rayon doré le frôle. Une étiquette indique : « Miroir 3 = 45° • Miroir 4 = 90° vers le buste. »",
-        clue: 'Miroirs 3 & 4 : 45° et 90°'
+        id: 'h2-mirror', x: 425, y: 280, label: 'Miroir latéral',
+        speaker: 'NOTE OPTIQUE',
+        text: "« Les parois supérieure et latérales réfléchissent le faisceau doré : utilise les rebonds pour contourner l'obstacle ! »",
+        clue: 'Le laser rebondit sur les murs dorés.'
       },
       {
-        id: 'h2-lamp',
-        x: 640, y: 130, r: 34,
-        label: 'Projecteur principal',
-        speaker: 'CONSOLE OPTIQUE',
-        text: "Le faisceau est prêt, mais les 4 miroirs doivent être calibrés au degré près. Ouvre le terminal pour les orienter.",
-        clue: 'Terminal : Orientation des 4 miroirs optiques',
+        id: 'h2-terminal', x: 655, y: 300, label: 'Projecteur Wings',
+        speaker: 'DÉFI • RAYON DE SCÈNE',
+        text: "Prends les commandes du projecteur laser et charge les 3 cristaux Wings !",
+        clue: 'Mini-jeu : Rayon de Scène (Visée & Rebonds)',
         opensPuzzle: true
       }
     ],
     puzzle: {
-      type: 'mirrors',
-      title: 'Alignement des 4 Prismes Dorés',
-      instructions: 'Clique sur chaque miroir pour le faire pivoter de 45° jusqu’à aligner parfaitement le faisceau doré.',
-      targets: [45, 135, 45, 90]
+      type: 'laser_bounce',
+      title: 'Rayon de Scène — Cristaux Wings',
+      instructions: 'Oriente le faisceau doré (souris/doigt ou ← →) pour charger les 3 cristaux à 100% en contournant la barre d’ombre !'
     }
   },
   {
@@ -107,144 +85,110 @@ window.WAGONS = [
     palette: ['#0f172a', '#312e81', '#38bdf8'],
     weather: 'stars',
     mission:
-      "Des interférences nocturnes ont brouillé la bande-son des répétitions avant le Stade de France. Reproduis la séquence harmonique sur le synthétiseur.",
-    hint: "Radio Tour Manager : « Appuie sur “Écouter la séquence” puis reproduis les 5 touches lumineuses dans le même ordre : Violet, Bleu, Rose, Or, Bleu. »",
+      "La bande maîtresse de Paris est désynchronisée ! Joue le mini-jeu de rythme en temps réel et valide 12 notes lumineuses en cadence.",
+    hint: "Astuce : Appuie sur D, F, J, K (ou clique/tape directement sur les 4 boutons colorés) au moment où la note traverse la ligne blanche !",
     artifact: { id: 'tape', icon: '🎵', name: 'Bande Maîtresse' },
     hotspots: [
       {
-        id: 'h3-vinyl',
-        x: 165, y: 200, r: 34,
-        label: 'Platine vinyle',
-        speaker: 'INGÉNIEUR SON (NOTE)',
-        text: "« La bande maîtresse se déverrouille uniquement si on joue l’arpège de 5 notes sur le synthé néon. »",
-        clue: 'L’arpège de sécurité comporte 5 notes'
+        id: 'h3-engineer', x: 195, y: 300, label: 'Ingénieur Son',
+        speaker: 'LUCAS (INGÉNIEUR SON)',
+        text: "« Le Stade de France ouvre bientôt ! Mets ton casque et enchaîne 12 notes en rythme sur la console pour restaurer le mixage. »",
+        clue: 'Touches clavier : D • F • J • K (ou tactile).'
       },
       {
-        id: 'h3-sheet',
-        x: 415, y: 135, r: 34,
-        label: 'Partition annotée',
-        speaker: 'PARTITION DE PARIS',
-        text: "Des couleurs sont surlignées sur la portée : Sol (Violet) → Ré (Bleu) → Si (Rose) → Sol aigu (Or) → Ré (Bleu).",
-        clue: 'Couleurs : Violet → Bleu → Rose → Or → Bleu'
+        id: 'h3-vinyl', x: 430, y: 285, label: 'Platine vinyle',
+        speaker: 'PLATINE DE STUDIO',
+        text: "Un tempo régulier pulse à 110 BPM. Les combos augmentent ton score et l'Harmonie !",
+        clue: 'Enchaîne les combos pour booster ton score.'
       },
       {
-        id: 'h3-console',
-        x: 635, y: 245, r: 38,
-        label: 'Synthétiseur néon',
-        speaker: 'CONSOLE DE MIXAGE',
-        text: "Les 4 pads lumineux attendent ta séquence. Ouvre le terminal pour réaccorder le studio !",
-        clue: 'Terminal : Synthétiseur harmonique à 4 pads',
+        id: 'h3-terminal', x: 655, y: 295, label: 'Console Rythme',
+        speaker: 'DÉFI • RYTHME DU STADE',
+        text: "Lance la piste et frappe les notes en cadence !",
+        clue: 'Mini-jeu : Rythme du Stade (4 pistes)',
         opensPuzzle: true
       }
     ],
     puzzle: {
-      type: 'synth',
-      title: 'Recalibrage du Synthétiseur de Paris',
-      instructions: 'Écoute l’arpège lumineux puis reproduis exactement les 5 notes dans l’ordre.',
-      sequence: [0, 2, 1, 3, 2]
+      type: 'rhythm_lanes',
+      title: 'Rythme du Stade — Paris',
+      instructions: 'Frappe D, F, J, K (ou clique sur les 4 pads) quand les notes lumineuses atteignent la ligne cible ! Objectif : 12 notes réussies.'
     }
   },
   {
     id: 3,
     city: 'Londres',
     era: 'Ère Map of the Soul',
-    title: 'Wagon 4 — La Bibliothèque Scénique',
+    title: 'Wagon 4 — Le Labyrinthe Scénique',
     palette: ['#1e1b4b', '#581c87', '#e879f9'],
     weather: 'rain',
     mission:
-      "Les feuillets de la setlist de Wembley se sont éparpillés ! Remets les 4 actes du spectacle dans l’ordre narratif exact.",
-    hint: "Radio Tour Manager : « L’ordre narratif de Map of the Soul est : 1. Persona (Ouverture) → 2. Shadow (Tension) → 3. Ego (Révélation) → 4. Mikrokosmos (Encore). »",
+      "Les 4 pages de la setlist de Wembley sont tombées dans la zone d'ombre ! Infiltre l'arène, récupère les 4 orbes et esquive les faisceaux patrouilleurs.",
+    hint: "Astuce : Utilise ZQSD / Flèches (ou clique/maintiens vers où aller dans le mini-jeu) pour contourner les projecteurs rouges et attraper les 4 orbes dorés !",
     artifact: { id: 'setlist', icon: '📜', name: 'Setlist Scellée' },
     hotspots: [
       {
-        id: 'h4-letter',
-        x: 180, y: 160, r: 34,
-        label: 'Lettre du metteur en scène',
-        speaker: 'METTEUR EN SCÈNE',
-        text: "« Le show s’ouvre toujours sur le masque que l’on montre au monde (Persona), avant de plonger dans l’ombre (Shadow). »",
-        clue: 'Actes 1 & 2 : Persona puis Shadow'
+        id: 'h4-director', x: 185, y: 295, label: 'Metteur en scène',
+        speaker: 'CLAIRE (SCÉNOGRAPHE)',
+        text: "« Nos 4 actes (Persona, Shadow, Ego, Encore) sont dispersés dans la salle noire ! Esquive les faisceaux de sécurité pour les récupérer. »",
+        clue: '4 orbes dorés à ramasser sans toucher les ombres.'
       },
       {
-        id: 'h4-model',
-        x: 420, y: 240, r: 36,
-        label: 'Maquette du stade',
-        speaker: 'MAQUETTE DE WEMBLEY',
-        text: "Un post-it indique : « Après l’ombre vient l’acceptation lumineuse (Ego), puis le grand final sous les étoiles (Mikrokosmos). »",
-        clue: 'Actes 3 & 4 : Ego puis Mikrokosmos'
+        id: 'h4-model', x: 420, y: 310, label: 'Plan de Wembley',
+        speaker: 'PLAN DES COULISSES',
+        text: "Les faisceaux tournent à vitesse constante : attends une ouverture puis fonce vers l'orbe suivant !",
+        clue: 'Observe la trajectoire des ombres avant de passer.'
       },
       {
-        id: 'h4-desk',
-        x: 650, y: 170, r: 36,
-        label: 'Pupitre de régie',
-        speaker: 'PUPITRE SCÉNOGRAPHIQUE',
-        text: "Les 4 cartes d’actes sont mélangées sur le pupitre. Ouvre le terminal pour réordonner la setlist.",
-        clue: 'Terminal : Classement des 4 actes du concert',
+        id: 'h4-terminal', x: 660, y: 290, label: 'Porte de l’Arène',
+        speaker: 'DÉFI • LABYRINTHE DES OMBRES',
+        text: "Entre dans l'arène scénique pour récupérer les 4 actes !",
+        clue: 'Mini-jeu : Labyrinthe des Ombres (Infiltration)',
         opensPuzzle: true
       }
     ],
     puzzle: {
-      type: 'setlist',
-      title: 'Ordre Narratif de la Setlist',
-      instructions: 'Utilise les flèches ↑ et ↓ pour classer les 4 actes du spectacle de l’ouverture jusqu’au rappel final.',
-      items: [
-        { id: 'ego', label: 'Acte : EGO — Révélation & confiance' },
-        { id: 'encore', label: 'Acte : MIKROKOSMOS — Rappel sous les étoiles' },
-        { id: 'persona', label: 'Acte : PERSONA — Ouverture & projecteurs' },
-        { id: 'shadow', label: 'Acte : SHADOW — Interlude sombre & tension' }
-      ],
-      correctOrder: ['persona', 'shadow', 'ego', 'encore']
+      type: 'shadow_maze',
+      title: 'Labyrinthe des Ombres — Wembley',
+      instructions: 'Déplace-toi (ZQSD / Flèches ou maintiens le curseur/doigt) pour collecter les 4 orbes dorés sans toucher les ombres rouges !'
     }
   },
   {
     id: 4,
     city: 'New York',
     era: 'Ère Dynamite • Butter',
-    title: 'Wagon 5 — La Régie Lumières',
+    title: 'Wagon 5 — La Régie Haute Tension',
     palette: ['#0c1222', '#1d4ed8', '#fbbf24'],
     weather: 'city',
     mission:
-      "Une surtension a coupé les écrans LED géants avant New York. Active la bonne combinaison de disjoncteurs pour atteindre exactement 100% de puissance.",
-    hint: "Radio Tour Manager : « Par exemple, active les disjoncteurs B (+25%), C (+35%) et D (+40%) pour tomber pile sur 100% ! »",
+      "La régie LED de New York clignote ! Verrouille les 4 jauges de puissance au bon moment quand l'aiguille passe dans la zone dorée.",
+    hint: "Astuce : Appuie sur ESPACE ou clique sur VERROUILLER pile quand le curseur blanc traverse la zone dorée ! Chaque jauge devient un peu plus rapide.",
     artifact: { id: 'fuse', icon: '⚡', name: 'Fusible Néon' },
     hotspots: [
       {
-        id: 'h5-blueprint',
-        x: 190, y: 155, r: 34,
-        label: 'Schéma électrique',
-        speaker: 'PLAN DE CÂBLAGE',
-        text: "« Attention : au-dessus de 100%, le système disjoncte. En dessous, les écrans restent éteints. Il faut 100% pile ! »",
-        clue: 'Objectif : somme exacte = 100%'
+        id: 'h5-tech', x: 190, y: 295, label: 'Chef Électricien',
+        speaker: 'MARCUS (ÉLECTRICIEN)',
+        text: "« Les 4 circuits oscillent à pleine vitesse ! Il faut des réflexes d'acier pour verrouiller chaque jauge dans la zone dorée. »",
+        clue: '4 circuits à verrouiller avec précision.'
       },
       {
-        id: 'h5-badge',
-        x: 430, y: 265, r: 32,
-        label: 'Badge technicien',
-        speaker: 'CHEF ÉLECTRICIEN',
-        text: "« Astuce de pro : 25 + 35 + 40 fait 100… ou bien 15 + 25 + 40 + 20 ! Choisis la combinaison la plus stable. »",
-        clue: 'Combinaison possible : 25% + 35% + 40%'
+        id: 'h5-screen', x: 430, y: 280, label: 'Écran LED',
+        speaker: 'MONITEUR DE SCÈNE',
+        text: "Une fois les 4 jauges synchronisées à 100%, le mur LED Dynamite s'allumera instantanément.",
+        clue: 'Zone dorée = verrouillage parfait.'
       },
       {
-        id: 'h5-panel',
-        x: 645, y: 175, r: 38,
-        label: 'Armoire à disjoncteurs',
-        speaker: 'ARMOIRE HAUTE TENSION',
-        text: "Les 5 disjoncteurs attendent d’être enclenchés. Ouvre le terminal pour rétablir l’énergie scénique.",
-        clue: 'Terminal : Panneau des 5 disjoncteurs',
+        id: 'h5-terminal', x: 660, y: 295, label: 'Armoire Néon',
+        speaker: 'DÉFI • SURCHARGE NÉON',
+        text: "Prépare ton timing et verrouille les 4 circuits !",
+        clue: 'Mini-jeu : Surcharge Néon (Timing de précision)',
         opensPuzzle: true
       }
     ],
     puzzle: {
-      type: 'breakers',
-      title: 'Équilibrage de la Régie Lumières',
-      instructions: 'Active ou désactive les disjoncteurs pour atteindre exactement 100% de puissance scénique.',
-      breakers: [
-        { label: 'A', power: 15 },
-        { label: 'B', power: 25 },
-        { label: 'C', power: 35 },
-        { label: 'D', power: 40 },
-        { label: 'E', power: 20 }
-      ],
-      target: 100
+      type: 'timing_lock',
+      title: 'Surcharge Néon — New York',
+      instructions: 'Appuie sur ESPACE ou clique sur « ⚡ VERROUILLER » au moment exact où le curseur traverse la zone dorée (4 circuits) !'
     }
   },
   {
@@ -255,41 +199,34 @@ window.WAGONS = [
     palette: ['#130829', '#6d28d9', '#c084fc'],
     weather: 'stars',
     mission:
-      "Les 70 000 Army Bombs du stade refusent de se synchroniser. Aligne l’onde violette sur la fréquence cible 52 Hz à l’aide de l’oscilloscope.",
-    hint: "Radio Tour Manager : « Règle les 3 curseurs sur Fréquence = 52 Hz, Amplitude = 70% et Phase = 3. »",
+      "Pilote la baleine cosmique 52 Hz à travers 6 anneaux de fréquence en esquivant les interférences pour synchroniser les 70 000 Army Bombs !",
+    hint: "Astuce : Maintiens ESPACE ou le clic/doigt pour monter, relâche pour descendre en douceur, et passe à travers 6 anneaux violets !",
     artifact: { id: 'heart52', icon: '💜', name: 'Cœur 52 Hz' },
     hotspots: [
       {
-        id: 'h6-crate',
-        x: 175, y: 245, r: 36,
-        label: 'Caisse d’Army Bombs',
-        speaker: 'CAISSE BLUETOOTH',
-        text: "Les sphères lumineuses clignotent faiblement. Un autocollant précise : « Fréquence de résonance baleine : 52 Hz. »",
-        clue: 'Fréquence cible : 52 Hz'
+        id: 'h6-crate', x: 190, y: 300, label: 'Caisse Army Bombs',
+        speaker: 'TECHNICIENNE RÉSEAU',
+        text: "« Le signal Bluetooth 52 Hz doit traverser les interférences du stade ! Guide l'onde-baleine à travers 6 anneaux lumineux. »",
+        clue: 'Objectif : traverser 6 anneaux de fréquence.'
       },
       {
-        id: 'h6-notebook',
-        x: 425, y: 150, r: 34,
-        label: 'Carnet de synchronisation',
-        speaker: 'TECHNICIEN RÉSEAU',
-        text: "« Pour couvrir tout le stade sans latence : Amplitude à 70% et Phase sur le cran 3. »",
-        clue: 'Amplitude : 70% • Phase : 3'
+        id: 'h6-antenna', x: 430, y: 280, label: 'Antenne 52 Hz',
+        speaker: 'SIGNAL WHALIEN 52',
+        text: "Maintiens la pression par petits à-coups pour garder un vol fluide au centre des anneaux.",
+        clue: 'Maintenir = monter • Relâcher = descendre.'
       },
       {
-        id: 'h6-osc',
-        x: 650, y: 215, r: 38,
-        label: 'Oscilloscope violet',
-        speaker: 'OSCILLOSCOPE 52 HZ',
-        text: "L’onde est encore désynchronisée. Ouvre le terminal pour superposer la courbe violette sur la courbe dorée.",
-        clue: 'Terminal : Oscilloscope de synchronisation',
+        id: 'h6-terminal', x: 655, y: 295, label: 'Simulateur 52 Hz',
+        speaker: 'DÉFI • VOL DE LA BALEINE',
+        text: "Prends les commandes de l'onde-baleine 52 Hz !",
+        clue: 'Mini-jeu : Vol de la Baleine 52 Hz (Arcade)',
         opensPuzzle: true
       }
     ],
     puzzle: {
-      type: 'oscilloscope',
-      title: 'Synchronisation des 70 000 Army Bombs',
-      instructions: 'Ajuste les curseurs pour superposer l’onde violette sur l’onde cible dorée.',
-      target: { freq: 52, amp: 70, phase: 3 }
+      type: 'whale_glide',
+      title: 'Vol de la Baleine 52 Hz — Los Angeles',
+      instructions: 'Maintiens ESPACE ou le clic/doigt pour monter, relâche pour plonger. Traverse 6 anneaux lumineux sans heurter les piliers rouges !'
     }
   },
   {
@@ -300,131 +237,46 @@ window.WAGONS = [
     palette: ['#09041a', '#7e22ce', '#f472b6'],
     weather: 'stars',
     mission:
-      "Le Bora-Express entre en gare du Stade Mikrokosmos ! Insère tes 6 artefacts de tournée dans le pupitre central et lance le compte à rebours 00:00.",
-    hint: "Radio Tour Manager : « Clique sur chacun des 6 emplacements d’artefacts dans le terminal final, puis appuie sur Lancer 00:00 ! »",
+      "Le train arrive au Stade Mikrokosmos ! Lance tes 6 artefacts dans le ciel nocturne pour déclencher le grand feu d'artifice 00:00 !",
+    hint: "Astuce : Clique/tape n'importe où dans le ciel (ou appuie sur ESPACE) pour tirer les 6 feux d'artifice d'artefacts au-dessus du stade !",
     artifact: null,
     hotspots: [
       {
-        id: 'h7-window',
-        x: 220, y: 145, r: 38,
-        label: 'Pare-brise panoramique',
-        speaker: 'HORIZON DU STADE',
-        text: "Au loin, les tribunes du Stade Mikrokosmos attendent dans la nuit. Un seul signal suffira à allumer 70 000 étoiles.",
-        clue: 'Le stade attend le signal 00:00'
+        id: 'h7-window', x: 245, y: 285, label: 'Pare-brise du Stade',
+        speaker: 'STADE MIKROKOSMOS',
+        text: "Les gradins sont pleins à craquer. Tout le monde retient son souffle avant minuit pile !",
+        clue: '70 000 fans attendent le signal final.'
       },
       {
-        id: 'h7-console',
-        x: 520, y: 225, r: 44,
-        label: 'Pupitre de la Locomotive',
-        speaker: 'PUPITRE FINAL BORA-EXPRESS',
-        text: "Six socles gravés brillent doucement. Ouvre le terminal final pour connecter tes 6 artefacts et lever le rideau !",
-        clue: 'Terminal : Console de lancement du concert',
+        id: 'h7-terminal', x: 585, y: 295, label: 'Pupitre 00:00',
+        speaker: 'DÉFI FINAL • FEUX D’ARTIFICE',
+        text: "Ouvre le pupitre final et illumine le ciel du Stade Mikrokosmos !",
+        clue: 'Mini-jeu Final : Feux d’Artifice 00:00',
         opensPuzzle: true
       }
     ],
     puzzle: {
-      type: 'finale',
-      title: 'Console Finale — Lever de Rideau 00:00',
-      instructions: 'Active les 6 artefacts récupérés durant la tournée pour synchroniser le stade et déclencher le final.'
+      type: 'finale_fireworks',
+      title: 'Grand Final — Feux d’Artifice Mikrokosmos',
+      instructions: 'Clique / tape dans le ciel (ou appuie sur ESPACE) pour lancer tes 6 artefacts en feux d’artifice et illuminer les 70 000 Army Bombs !'
     }
   }
 ];
 
-// Renders a unique illustrated SVG interior for each wagon
-window.renderWagonSVG = function (wagon, discoveredHotspots, isSolved) {
-  const [c1, c2, c3] = wagon.palette;
-  const hotspotMarkup = wagon.hotspots
-    .map((h) => {
-      const found = discoveredHotspots.includes(h.id);
-      const isTerminalSolved = h.opensPuzzle && isSolved;
-      const ringColor = isTerminalSolved ? '#34d399' : h.opensPuzzle ? '#fbbf24' : found ? '#34d399' : '#f472b6';
-      const iconChar = isTerminalSolved ? '✓' : h.opensPuzzle ? '⚡' : found ? '✓' : '✦';
-      return `
-        <g class="scene-hotspot" data-hotspot="${h.id}" tabindex="0" role="button" aria-label="${h.label}">
-          <circle cx="${h.x}" cy="${h.y}" r="${h.r + 6}" fill="${ringColor}" fill-opacity="0.14" class="hotspot-pulse" />
-          <circle cx="${h.x}" cy="${h.y}" r="${h.r}" fill="rgba(12, 7, 30, 0.82)" stroke="${ringColor}" stroke-width="2.5" />
-          <text x="${h.x}" y="${h.y + 6}" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="700">${iconChar}</text>
-          <rect x="${h.x - 68}" y="${h.y + h.r + 8}" width="136" height="22" rx="11" fill="rgba(7, 5, 20, 0.88)" stroke="${ringColor}" stroke-opacity="0.55" stroke-width="1" />
-          <text x="${h.x}" y="${h.y + h.r + 23}" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">${h.label}</text>
-        </g>
-      `;
-    })
-    .join('');
-
-  // City window silhouette accent
-  const windowGlow = isSolved ? '#34d399' : c3;
-
-  return `
-    <svg viewBox="0 0 800 450" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="wallGrad-${wagon.id}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${c1}" />
-          <stop offset="65%" stop-color="${c2}" stop-opacity="0.7" />
-          <stop offset="100%" stop-color="#090617" />
-        </linearGradient>
-        <linearGradient id="skyWin-${wagon.id}" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stop-color="#050312" />
-          <stop offset="55%" stop-color="${c2}" />
-          <stop offset="100%" stop-color="${windowGlow}" stop-opacity="0.45" />
-        </linearGradient>
-      </defs>
-
-      <!-- Wagon Shell -->
-      <rect width="800" height="450" fill="url(#wallGrad-${wagon.id})" />
-
-      <!-- Ceiling Arch & Ambient Strip -->
-      <path d="M0 52 Q400 10 800 52 L800 0 L0 0 Z" fill="rgba(0,0,0,0.45)" />
-      <path d="M40 46 Q400 14 760 46" stroke="${c3}" stroke-width="3" fill="none" stroke-opacity="0.7" />
-
-      <!-- Panoramic Train Windows -->
-      <rect x="65" y="75" width="290" height="150" rx="18" fill="url(#skyWin-${wagon.id})" stroke="rgba(255,255,255,0.22)" stroke-width="3" />
-      <rect x="445" y="75" width="290" height="150" rx="18" fill="url(#skyWin-${wagon.id})" stroke="rgba(255,255,255,0.22)" stroke-width="3" />
-
-      <!-- Stars / Passing Lights in Windows -->
-      <circle cx="120" cy="110" r="2.2" fill="#fff" opacity="0.85" />
-      <circle cx="210" cy="98" r="1.6" fill="#fde68a" opacity="0.8" />
-      <circle cx="305" cy="135" r="2.5" fill="#e9d5ff" opacity="0.9" />
-      <circle cx="510" cy="105" r="2" fill="#fff" opacity="0.8" />
-      <circle cx="620" cy="128" r="2.6" fill="#fbcfe8" opacity="0.9" />
-      <circle cx="695" cy="96" r="1.8" fill="#bae6fd" opacity="0.8" />
-
-      <!-- Passing Horizon Silhouette -->
-      <path d="M65 205 L110 180 L155 198 L220 170 L285 192 L355 178 L355 225 L65 225 Z" fill="rgba(7,5,20,0.68)" />
-      <path d="M445 205 L500 175 L560 195 L615 168 L680 190 L735 176 L735 225 L445 225 Z" fill="rgba(7,5,20,0.68)" />
-
-      <!-- Floor & Carpet -->
-      <polygon points="0,330 800,330 800,450 0,450" fill="#0d0821" />
-      <polygon points="120,330 680,330 760,450 40,450" fill="${c2}" fill-opacity="0.32" />
-      <line x1="0" y1="330" x2="800" y2="330" stroke="${c3}" stroke-opacity="0.45" stroke-width="2" />
-
-      <!-- Stylized Train Interior Furniture -->
-      <rect x="75" y="255" width="160" height="75" rx="10" fill="rgba(16, 10, 38, 0.85)" stroke="rgba(192,132,252,0.3)" />
-      <rect x="315" y="268" width="170" height="62" rx="10" fill="rgba(22, 13, 48, 0.88)" stroke="rgba(255,255,255,0.18)" />
-      <rect x="565" y="248" width="160" height="82" rx="10" fill="rgba(16, 10, 38, 0.85)" stroke="rgba(192,132,252,0.3)" />
-
-      <!-- Wagon Number Plaque -->
-      <rect x="352" y="42" width="96" height="26" rx="13" fill="rgba(7,5,20,0.9)" stroke="${c3}" stroke-width="1.5" />
-      <text x="400" y="59" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="700" letter-spacing="1.5">
-        ${wagon.city.toUpperCase()}
-      </text>
-
-      <!-- Interactive Hotspots -->
-      ${hotspotMarkup}
-    </svg>
-  `;
-};
-
-// Active animation frame handle for oscilloscope cleanup
-window._activeOscFrame = null;
-
+// Cleanup registry for active mini-game loops and event listeners
+window._puzzleCleanups = [];
 window.cleanupActivePuzzle = function () {
-  if (window._activeOscFrame) {
-    cancelAnimationFrame(window._activeOscFrame);
-    window._activeOscFrame = null;
+  while (window._puzzleCleanups.length) {
+    const fn = window._puzzleCleanups.pop();
+    try { fn(); } catch (_) {}
   }
 };
 
-// Mounts the interactive puzzle UI inside #puzzle-body
+function regCleanup(fn) {
+  window._puzzleCleanups.push(fn);
+}
+
+// Mounts the playable arcade mini-game inside #puzzle-body
 window.mountPuzzle = function (wagon, container, feedbackEl, state, callbacks) {
   window.cleanupActivePuzzle();
   feedbackEl.textContent = '';
@@ -436,124 +288,372 @@ window.mountPuzzle = function (wagon, container, feedbackEl, state, callbacks) {
     feedbackEl.className = 'puzzle-feedback ' + (ok ? 'feedback-ok' : 'feedback-err');
   };
 
-  // 1. PADLOCK (Séoul)
-  if (p.type === 'padlock') {
-    const vals = [0, 0, 0, 0];
-    const render = () => {
-      container.innerHTML = `
-        <div class="padlock-wrap">
-          <div class="padlock-digits">
-            ${vals
-              .map(
-                (v, i) => `
-              <div class="digit-col">
-                <button class="digit-btn" data-idx="${i}" data-dir="1">▲</button>
-                <div class="digit-display">${v}</div>
-                <button class="digit-btn" data-idx="${i}" data-dir="-1">▼</button>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-          <button id="btn-check-padlock" class="btn btn-primary">🔓 Déverrouiller la mallette</button>
-        </div>
-      `;
-      container.querySelectorAll('.digit-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.idx);
-          const dir = Number(btn.dataset.dir);
-          vals[idx] = (vals[idx] + dir + 10) % 10;
-          window.boraAudio.playClick();
-          render();
-        });
-      });
-      container.querySelector('#btn-check-padlock').addEventListener('click', () => {
-        if (vals.every((v, i) => v === p.code[i])) {
-          setFeedback('✦ Clic ! La mallette Smeraldo s’ouvre dans une lueur violette !', true);
-          callbacks.onSolve();
-        } else {
-          setFeedback('Code incorrect (+5 min). Vérifie les indices du calendrier, du polaroïd et du billet.', false);
-          callbacks.onWrong();
-        }
-      });
+  // =========================================================================
+  // 1. SÉOUL — CATCH SMERALDO PETALS (Action Catch & Dodge)
+  // =========================================================================
+  if (p.type === 'catch_petals') {
+    const TARGET = 10;
+    let caught = 0;
+    let lives = 3;
+    let solved = false;
+    let basketX = 290;
+    const basketW = 86;
+    const keys = { left: false, right: false };
+    const items = [];
+    let spawnTick = 0;
+
+    container.innerHTML = `
+      <div class="mini-hud">
+        <span>Pétales : <strong id="m1-count" class="mono" style="color:#f472b6;">0 / ${TARGET}</strong></span>
+        <span>Bouclier : <strong id="m1-lives" class="mono" style="color:#38bdf8;">♥♥♥</strong></span>
+      </div>
+      <canvas id="mini-c" class="mini-canvas" width="580" height="320"></canvas>
+    `;
+
+    const canvas = container.querySelector('#mini-c');
+    const ctx = canvas.getContext('2d');
+    const countEl = container.querySelector('#m1-count');
+    const livesEl = container.querySelector('#m1-lives');
+
+    const onKeyDown = (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'q' || e.key === 'Q') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
     };
-    render();
+    const onKeyUp = (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'q' || e.key === 'Q') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keyup', onKeyUp);
+    regCleanup(() => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keyup', onKeyUp);
+    });
+
+    const movePointer = (clientX) => {
+      const rect = canvas.getBoundingClientRect();
+      const rel = ((clientX - rect.left) / rect.width) * canvas.width;
+      basketX = Math.max(basketW / 2, Math.min(canvas.width - basketW / 2, rel));
+    };
+    canvas.addEventListener('pointermove', (e) => movePointer(e.clientX));
+    canvas.addEventListener('pointerdown', (e) => movePointer(e.clientX));
+
+    let raf = 0;
+    const loop = () => {
+      if (keys.left) basketX = Math.max(basketW / 2, basketX - 7);
+      if (keys.right) basketX = Math.min(canvas.width - basketW / 2, basketX + 7);
+
+      spawnTick++;
+      if (spawnTick % 26 === 0 && !solved) {
+        const isIce = Math.random() < 0.34;
+        items.push({
+          x: 30 + Math.random() * (canvas.width - 60),
+          y: -15,
+          vy: isIce ? 3.4 + Math.random() * 1.4 : 2.5 + Math.random() * 1.3,
+          vx: (Math.random() - 0.5) * 1.2,
+          ice: isIce,
+          rot: Math.random() * 6
+        });
+      }
+
+      // Background
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, '#0c0622');
+      g.addColorStop(1, '#221048');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Update items
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.x += it.vx;
+        it.y += it.vy;
+        it.rot += 0.05;
+
+        // Draw item
+        ctx.save();
+        ctx.translate(it.x, it.y);
+        ctx.rotate(it.rot);
+        ctx.font = '22px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(it.ice ? '❄️' : '🌸', 0, 0);
+        ctx.restore();
+
+        // Collision with lantern basket
+        if (!solved && it.y > canvas.height - 54 && it.y < canvas.height - 14 && Math.abs(it.x - basketX) < basketW * 0.56) {
+          items.splice(i, 1);
+          if (it.ice) {
+            lives--;
+            livesEl.textContent = '♥'.repeat(Math.max(0, lives)) || '✕';
+            window.boraAudio.playError();
+            if (lives <= 0) {
+              lives = 3;
+              caught = Math.max(0, caught - 3);
+              countEl.textContent = `${caught} / ${TARGET}`;
+              livesEl.textContent = '♥♥♥';
+              setFeedback('Lanterne givrée ! Tu perds 3 pétales, continue !', false);
+              callbacks.onWrong();
+            }
+          } else {
+            caught++;
+            countEl.textContent = `${caught} / ${TARGET}`;
+            window.boraAudio.playClue();
+            callbacks.onScore(50);
+            if (caught >= TARGET) {
+              solved = true;
+              setFeedback('✦ Superbe ! Tous les pétales Smeraldo sont réunis !', true);
+              callbacks.onSolve();
+            }
+          }
+          continue;
+        }
+        if (it.y > canvas.height + 24) items.splice(i, 1);
+      }
+
+      // Draw purple lantern basket
+      ctx.save();
+      ctx.shadowColor = '#c084fc';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = '#a855f7';
+      ctx.beginPath();
+      ctx.roundRect(basketX - basketW / 2, canvas.height - 38, basketW, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = '#fde68a';
+      ctx.beginPath();
+      ctx.arc(basketX, canvas.height - 38, 10, Math.PI, 0);
+      ctx.fill();
+      ctx.restore();
+
+      if (!solved) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    regCleanup(() => cancelAnimationFrame(raf));
     return;
   }
 
-  // 2. MIRRORS (Tokyo)
-  if (p.type === 'mirrors') {
-    const angles = [0, 0, 0, 0];
-    const render = () => {
-      const alignedCount = angles.filter((a, i) => a === p.targets[i]).length;
-      container.innerHTML = `
-        <div class="mirrors-grid">
-          ${angles
-            .map(
-              (a, i) => `
-            <button class="mirror-node ${a === p.targets[i] ? 'aligned' : ''}" data-idx="${i}">
-              <span style="font-size:0.75rem;color:#cbd5e1;">Miroir ${i + 1}</span>
-              <div class="mirror-dial">
-                <div class="mirror-bar" style="transform: rotate(${a}deg)"></div>
-              </div>
-              <span class="mono" style="font-size:0.85rem;color:#fbbf24;">${a}°</span>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-        <div style="text-align:center;">
-          <div style="font-size:0.84rem;color:#cbd5e1;margin-bottom:12px;">
-            Faisceaux alignés : <strong class="mono">${alignedCount} / 4</strong>
-          </div>
-          <button id="btn-check-mirrors" class="btn btn-primary">✨ Activer le projecteur doré</button>
-        </div>
-      `;
-      container.querySelectorAll('.mirror-node').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.idx);
-          angles[idx] = (angles[idx] + 45) % 180;
-          window.boraAudio.playClick();
-          render();
-        });
-      });
-      container.querySelector('#btn-check-mirrors').addEventListener('click', () => {
-        if (angles.every((a, i) => a === p.targets[i])) {
-          setFeedback('✦ Le rayon doré illumine les ailes brodées du costume !', true);
-          callbacks.onSolve();
-        } else {
-          setFeedback('Le faisceau dévie encore (+5 min). Relis le carnet du styliste et l’étiquette.', false);
-          callbacks.onWrong();
-        }
-      });
-    };
-    render();
-    return;
-  }
-
-  // 3. SYNTH SEQUENCER (Paris)
-  if (p.type === 'synth') {
-    let userInput = [];
-    let isPlaying = false;
-    const labels = [
-      { name: 'Sol', color: 'Violet' },
-      { name: 'Si', color: 'Rose' },
-      { name: 'Ré', color: 'Bleu' },
-      { name: 'Sol+', color: 'Or' }
+  // =========================================================================
+  // 2. TOKYO — LASER BOUNCE (Aim & Bounce Spotlight)
+  // =========================================================================
+  if (p.type === 'laser_bounce') {
+    let angle = -Math.PI * 0.35; // aim upward
+    let solved = false;
+    let t = 0;
+    const keys = { left: false, right: false };
+    const emitter = { x: 290, y: 300 };
+    const crystals = [
+      { x: 115, y: 95, charge: 0 },
+      { x: 290, y: 75, charge: 0 },
+      { x: 475, y: 110, charge: 0 }
     ];
 
     container.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-        <button id="btn-play-seq" class="btn btn-secondary btn-sm">▶ Écouter la séquence (5 notes)</button>
-        <span id="synth-progress" class="mono" style="font-size:0.86rem;color:#c084fc;">0 / 5</span>
+      <div class="mini-hud">
+        <span>Cristaux Wings chargés : <strong id="m2-count" class="mono" style="color:#fbbf24;">0 / 3</strong></span>
+        <span>Oriente le faisceau avec la souris ou ← →</span>
       </div>
-      <div class="synth-pads">
-        ${labels
+      <canvas id="mini-c" class="mini-canvas" width="580" height="320"></canvas>
+    `;
+    const canvas = container.querySelector('#mini-c');
+    const ctx = canvas.getContext('2d');
+    const countEl = container.querySelector('#m2-count');
+
+    const aimFromPoint = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = ((clientX - rect.left) / rect.width) * canvas.width;
+      const py = ((clientY - rect.top) / rect.height) * canvas.height;
+      angle = Math.atan2(py - emitter.y, px - emitter.x);
+      if (angle > -0.15) angle = -0.15;
+      if (angle < -Math.PI + 0.15) angle = -Math.PI + 0.15;
+    };
+    canvas.addEventListener('pointermove', (e) => aimFromPoint(e.clientX, e.clientY));
+    canvas.addEventListener('pointerdown', (e) => aimFromPoint(e.clientX, e.clientY));
+
+    const onKD = (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'q' || e.key === 'a') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+    };
+    const onKU = (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'q' || e.key === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+    };
+    window.addEventListener('keydown', onKD);
+    window.addEventListener('keyup', onKU);
+    regCleanup(() => {
+      window.removeEventListener('keydown', onKD);
+      window.removeEventListener('keyup', onKU);
+    });
+
+    let raf = 0;
+    const loop = () => {
+      t += 0.03;
+      if (keys.left) angle = Math.max(-Math.PI + 0.18, angle - 0.035);
+      if (keys.right) angle = Math.min(-0.18, angle + 0.035);
+
+      // Moving shadow blocker
+      const barX = 290 + Math.sin(t * 1.3) * 165;
+      const barY = 185;
+      const barW = 120;
+      const barH = 14;
+
+      // Clear
+      ctx.fillStyle = '#090418';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Reflective wall borders (left, top, right)
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(2, canvas.height);
+      ctx.lineTo(2, 2);
+      ctx.lineTo(canvas.width - 2, 2);
+      ctx.lineTo(canvas.width - 2, canvas.height);
+      ctx.stroke();
+
+      // Raycast with up to 2 bounces
+      let rx = emitter.x;
+      let ry = emitter.y;
+      let dx = Math.cos(angle);
+      let dy = Math.sin(angle);
+      const pts = [{ x: rx, y: ry }];
+      let bounces = 0;
+      const step = 4;
+
+      for (let s = 0; s < 260; s++) {
+        rx += dx * step;
+        ry += dy * step;
+
+        // Shadow bar hit?
+        if (rx > barX - barW / 2 && rx < barX + barW / 2 && ry > barY - barH / 2 && ry < barY + barH / 2) {
+          pts.push({ x: rx, y: ry });
+          break;
+        }
+        // Wall bounces
+        if (rx <= 4 || rx >= canvas.width - 4) {
+          pts.push({ x: rx, y: ry });
+          dx = -dx;
+          bounces++;
+          if (bounces > 2) break;
+        }
+        if (ry <= 4) {
+          pts.push({ x: rx, y: ry });
+          dy = -dy;
+          bounces++;
+          if (bounces > 2) break;
+        }
+        if (ry >= canvas.height) {
+          pts.push({ x: rx, y: ry });
+          break;
+        }
+
+        // Check crystal charge
+        crystals.forEach((c) => {
+          if (Math.hypot(rx - c.x, ry - c.y) < 24 && c.charge < 100) {
+            c.charge = Math.min(100, c.charge + 2.2);
+            if (c.charge >= 100) {
+              window.boraAudio.playClue();
+              callbacks.onScore(100);
+            }
+          }
+        });
+      }
+      pts.push({ x: rx, y: ry });
+
+      // Draw golden beam
+      ctx.save();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      pts.forEach((pt, idx) => (idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y)));
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw moving shadow bar
+      ctx.fillStyle = '#311042';
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(barX - barW / 2, barY - barH / 2, barW, barH, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      // Draw crystals
+      let chargedCount = 0;
+      crystals.forEach((c) => {
+        if (c.charge >= 100) chargedCount++;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 20, 0, Math.PI * 2);
+        ctx.fillStyle = c.charge >= 100 ? 'rgba(52, 211, 153, 0.35)' : 'rgba(251, 191, 36, 0.14)';
+        ctx.fill();
+        ctx.strokeStyle = c.charge >= 100 ? '#34d399' : '#fbbf24';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Charge arc
+        ctx.beginPath();
+        ctx.arc(c.x, c.y, 25, -Math.PI / 2, -Math.PI / 2 + (c.charge / 100) * Math.PI * 2);
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#fff';
+        ctx.font = '16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(c.charge >= 100 ? '✓' : '💎', c.x, c.y);
+        ctx.restore();
+      });
+
+      // Draw emitter
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(emitter.x, emitter.y, 14, 0, Math.PI * 2);
+      ctx.fill();
+
+      countEl.textContent = `${chargedCount} / 3`;
+      if (chargedCount === 3 && !solved) {
+        solved = true;
+        setFeedback('✦ Les 3 Cristaux Wings brillent ! Le Prisme Doré est à toi !', true);
+        callbacks.onSolve();
+      }
+      if (!solved) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    regCleanup(() => cancelAnimationFrame(raf));
+    return;
+  }
+
+  // =========================================================================
+  // 3. PARIS — 4-LANE RHYTHM GAME (Falling Notes!)
+  // =========================================================================
+  if (p.type === 'rhythm_lanes') {
+    const TARGET = 12;
+    const laneColors = ['#a855f7', '#ec4899', '#38bdf8', '#fbbf24'];
+    const laneKeys = ['d', 'f', 'j', 'k'];
+    const laneLabels = ['D', 'F', 'J', 'K'];
+    let hits = 0;
+    let combo = 0;
+    let solved = false;
+    let tick = 0;
+    const notes = [];
+    const hitEffects = [];
+    const hitY = 255;
+
+    container.innerHTML = `
+      <div class="mini-hud">
+        <span>Notes validées : <strong id="m3-hits" class="mono" style="color:#34d399;">0 / ${TARGET}</strong></span>
+        <span>Combo : <strong id="m3-combo" class="mono" style="color:#fbbf24;">x0</strong></span>
+      </div>
+      <canvas id="mini-c" class="mini-canvas" width="580" height="300"></canvas>
+      <div class="rhythm-keys">
+        ${laneLabels
           .map(
             (l, i) => `
-          <button class="synth-pad pad-${i}" data-pad="${i}">
-            <span style="font-size:1.15rem;">${l.name}</span>
-            <span style="font-size:0.75rem;opacity:0.9;">${l.color}</span>
+          <button class="rhythm-key-btn pad-${i}" data-lane="${i}">
+            ${l} • Piste ${i + 1}
           </button>
         `
           )
@@ -561,333 +661,676 @@ window.mountPuzzle = function (wagon, container, feedbackEl, state, callbacks) {
       </div>
     `;
 
-    const padEls = container.querySelectorAll('.synth-pad');
-    const progEl = container.querySelector('#synth-progress');
+    const canvas = container.querySelector('#mini-c');
+    const ctx = canvas.getContext('2d');
+    const hitsEl = container.querySelector('#m3-hits');
+    const comboEl = container.querySelector('#m3-combo');
+    const padBtns = container.querySelectorAll('.rhythm-key-btn');
+    const laneW = canvas.width / 4;
 
-    const flashPad = (idx) => {
-      const el = padEls[idx];
-      if (!el) return;
-      el.classList.add('lit');
-      window.boraAudio.playSynthPad(idx);
-      setTimeout(() => el.classList.remove('lit'), 320);
-    };
+    const triggerLane = (lane) => {
+      if (solved) return;
+      const btn = padBtns[lane];
+      if (btn) {
+        btn.classList.add('hit');
+        setTimeout(() => btn.classList.remove('hit'), 110);
+      }
 
-    const playDemo = () => {
-      if (isPlaying) return;
-      isPlaying = true;
-      userInput = [];
-      progEl.textContent = 'Écoute...';
-      p.sequence.forEach((padIdx, step) => {
-        setTimeout(() => {
-          flashPad(padIdx);
-          if (step === p.sequence.length - 1) {
-            setTimeout(() => {
-              isPlaying = false;
-              progEl.textContent = '0 / 5';
-            }, 350);
+      // Find closest note in that lane near hitY
+      let bestIdx = -1;
+      let bestDist = 999;
+      notes.forEach((n, idx) => {
+        if (n.lane === lane) {
+          const d = Math.abs(n.y - hitY);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = idx;
           }
-        }, step * 480);
-      });
-    };
-
-    container.querySelector('#btn-play-seq').addEventListener('click', playDemo);
-
-    padEls.forEach((pad) => {
-      pad.addEventListener('click', () => {
-        if (isPlaying) return;
-        const idx = Number(pad.dataset.pad);
-        flashPad(idx);
-        const expected = p.sequence[userInput.length];
-        if (idx === expected) {
-          userInput.push(idx);
-          progEl.textContent = `${userInput.length} / ${p.sequence.length}`;
-          if (userInput.length === p.sequence.length) {
-            setFeedback('✦ Harmonie parfaite ! La bande maîtresse de Paris est restaurée !', true);
-            callbacks.onSolve();
-          }
-        } else {
-          userInput = [];
-          progEl.textContent = '0 / 5';
-          setFeedback('Fausse note (+5 min) ! Réécoute la séquence ou consulte la partition.', false);
-          callbacks.onWrong();
         }
+      });
+
+      if (bestIdx !== -1 && bestDist < 42) {
+        notes.splice(bestIdx, 1);
+        hits++;
+        combo++;
+        hitsEl.textContent = `${hits} / ${TARGET}`;
+        comboEl.textContent = `x${combo}`;
+        window.boraAudio.playSynthPad(lane);
+        callbacks.onScore(bestDist < 18 ? 100 : 60);
+        hitEffects.push({
+          x: lane * laneW + laneW / 2,
+          y: hitY,
+          text: bestDist < 18 ? 'PARFAIT!' : 'BIEN!',
+          color: laneColors[lane],
+          life: 26
+        });
+        if (hits >= TARGET) {
+          solved = true;
+          setFeedback('✦ Mixage parfait ! La Bande Maîtresse de Paris est restaurée !', true);
+          callbacks.onSolve();
+        }
+      } else {
+        combo = 0;
+        comboEl.textContent = 'x0';
+        window.boraAudio.playError();
+        hitEffects.push({
+          x: lane * laneW + laneW / 2,
+          y: hitY,
+          text: 'RATÉ',
+          color: '#fb7185',
+          life: 20
+        });
+      }
+    };
+
+    padBtns.forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        triggerLane(Number(btn.dataset.lane));
       });
     });
 
-    setTimeout(playDemo, 350);
-    return;
-  }
-
-  // 4. SETLIST ORDERING (Londres)
-  if (p.type === 'setlist') {
-    const list = p.items.map((item) => ({ ...item }));
-    const render = () => {
-      container.innerHTML = `
-        <div class="setlist-slots">
-          ${list
-            .map(
-              (item, idx) => `
-            <div class="setlist-card">
-              <div>
-                <span class="mono" style="color:#c084fc;margin-right:8px;">#${idx + 1}</span>
-                <span>${item.label}</span>
-              </div>
-              <div class="setlist-controls">
-                <button class="btn btn-ghost btn-sm" data-move="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''}>↑</button>
-                <button class="btn btn-ghost btn-sm" data-move="${idx}" data-dir="1" ${idx === list.length - 1 ? 'disabled' : ''}>↓</button>
-              </div>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
-        <div style="text-align:center;">
-          <button id="btn-check-setlist" class="btn btn-primary">📜 Sceller la setlist de Wembley</button>
-        </div>
-      `;
-      container.querySelectorAll('[data-move]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.move);
-          const dir = Number(btn.dataset.dir);
-          const targetIdx = idx + dir;
-          if (targetIdx >= 0 && targetIdx < list.length) {
-            [list[idx], list[targetIdx]] = [list[targetIdx], list[idx]];
-            window.boraAudio.playClick();
-            render();
-          }
-        });
-      });
-      container.querySelector('#btn-check-setlist').addEventListener('click', () => {
-        const currentOrder = list.map((x) => x.id);
-        if (currentOrder.every((id, i) => id === p.correctOrder[i])) {
-          setFeedback('✦ La dramaturgie est parfaite ! La setlist de Londres est scellée !', true);
-          callbacks.onSolve();
-        } else {
-          setFeedback('L’ordre narratif ne correspond pas encore (+5 min). Relis la lettre du metteur en scène.', false);
-          callbacks.onWrong();
-        }
-      });
+    const onKD = (e) => {
+      const idx = laneKeys.indexOf(e.key.toLowerCase());
+      if (idx !== -1) {
+        e.preventDefault();
+        triggerLane(idx);
+      }
     };
-    render();
-    return;
-  }
+    window.addEventListener('keydown', onKD);
+    regCleanup(() => window.removeEventListener('keydown', onKD));
 
-  // 5. POWER BREAKERS (New York)
-  if (p.type === 'breakers') {
-    const active = [false, false, false, false, false];
-    const render = () => {
-      const total = p.breakers.reduce((sum, b, i) => sum + (active[i] ? b.power : 0), 0);
-      const barPct = Math.min(total, 130);
-      const isOver = total > 100;
-      const isExact = total === 100;
-      const fillStyle = isOver
-        ? 'background: #fb7185;'
-        : isExact
-        ? 'background: #34d399;'
-        : '';
-
-      container.innerHTML = `
-        <div class="power-meter-wrap">
-          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:0.88rem;">
-            <span>Puissance scénique actuelle</span>
-            <strong class="mono" style="color:${isExact ? '#34d399' : isOver ? '#fb7185' : '#38bdf8'}">${total}% / 100%</strong>
-          </div>
-          <div class="power-bar">
-            <div class="power-fill" style="width:${(barPct / 130) * 100}%;${fillStyle}"></div>
-          </div>
-        </div>
-        <div class="breakers-grid">
-          ${p.breakers
-            .map(
-              (b, i) => `
-            <button class="breaker-btn ${active[i] ? 'on' : ''}" data-idx="${i}">
-              <span style="font-size:0.75rem;">CIRCUIT ${b.label}</span>
-              <strong class="mono" style="font-size:1rem;">+${b.power}%</strong>
-              <span style="font-size:0.72rem;">${active[i] ? 'ON' : 'OFF'}</span>
-            </button>
-          `
-            )
-            .join('')}
-        </div>
-        <div style="text-align:center;margin-top:16px;">
-          <button id="btn-check-breakers" class="btn btn-primary">⚡ Verrouiller l’alimentation</button>
-        </div>
-      `;
-      container.querySelectorAll('.breaker-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const idx = Number(btn.dataset.idx);
-          active[idx] = !active[idx];
-          window.boraAudio.playClick();
-          render();
+    let raf = 0;
+    const loop = () => {
+      tick++;
+      if (tick % 32 === 0 && !solved) {
+        notes.push({
+          lane: Math.floor(Math.random() * 4),
+          y: -16,
+          vy: 3.6
         });
-      });
-      container.querySelector('#btn-check-breakers').addEventListener('click', () => {
-        if (total === p.target) {
-          setFeedback('✦ 100% stable ! Les écrans LED de New York s’illuminent !', true);
-          callbacks.onSolve();
-        } else {
-          setFeedback(
-            total > 100
-              ? `Surtension (${total}%) ! Réduis la charge pour tomber à 100% pile (+5 min).`
-              : `Puissance insuffisante (${total}%) ! Il faut exactement 100% (+5 min).`,
-            false
-          );
-          callbacks.onWrong();
+      }
+
+      ctx.fillStyle = '#070418';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Lanes
+      for (let i = 0; i < 4; i++) {
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(255,255,255,0.05)';
+        ctx.fillRect(i * laneW, 0, laneW, canvas.height);
+        ctx.strokeStyle = 'rgba(192,132,252,0.16)';
+        ctx.beginPath();
+        ctx.moveTo(i * laneW, 0);
+        ctx.lineTo(i * laneW, canvas.height);
+        ctx.stroke();
+
+        // Target ring
+        ctx.strokeStyle = laneColors[i];
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(i * laneW + laneW / 2, hitY, 20, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Hit line
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, hitY);
+      ctx.lineTo(canvas.width, hitY);
+      ctx.stroke();
+
+      // Notes
+      for (let i = notes.length - 1; i >= 0; i--) {
+        const n = notes[i];
+        n.y += n.vy;
+        const cx = n.lane * laneW + laneW / 2;
+        ctx.save();
+        ctx.shadowColor = laneColors[n.lane];
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = laneColors[n.lane];
+        ctx.beginPath();
+        ctx.arc(cx, n.y, 16, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(laneLabels[n.lane], cx, n.y);
+        ctx.restore();
+
+        if (n.y > canvas.height + 20) {
+          notes.splice(i, 1);
+          combo = 0;
+          comboEl.textContent = 'x0';
         }
-      });
+      }
+
+      // Hit popups
+      for (let i = hitEffects.length - 1; i >= 0; i--) {
+        const ef = hitEffects[i];
+        ef.y -= 1.2;
+        ef.life--;
+        ctx.fillStyle = ef.color;
+        ctx.font = 'bold 14px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ef.text, ef.x, ef.y - 22);
+        if (ef.life <= 0) hitEffects.splice(i, 1);
+      }
+
+      if (!solved) raf = requestAnimationFrame(loop);
     };
-    render();
+    raf = requestAnimationFrame(loop);
+    regCleanup(() => cancelAnimationFrame(raf));
     return;
   }
 
-  // 6. OSCILLOSCOPE (Los Angeles)
-  if (p.type === 'oscilloscope') {
-    const cur = { freq: 38, amp: 45, phase: 1 };
+  // =========================================================================
+  // 4. LONDRES — SHADOW MAZE (Top-Down Stealth Arcade)
+  // =========================================================================
+  if (p.type === 'shadow_maze') {
+    let solved = false;
+    const player = { x: 46, y: 160, r: 12, speed: 3.8 };
+    let pointerTarget = null;
+    const keys = {};
+    const orbs = [
+      { x: 170, y: 60, name: 'Persona', got: false },
+      { x: 350, y: 260, name: 'Shadow', got: false },
+      { x: 490, y: 65, name: 'Ego', got: false },
+      { x: 525, y: 255, name: 'Encore', got: false }
+    ];
+    const walls = [
+      { x: 115, y: 0, w: 18, h: 195 },
+      { x: 255, y: 120, w: 18, h: 200 },
+      { x: 405, y: 0, w: 18, h: 205 }
+    ];
+    const shadows = [
+      { x: 195, y: 160, vx: 0, vy: 2.3, r: 22 },
+      { x: 335, y: 110, vx: 0, vy: -2.6, r: 22 },
+      { x: 470, y: 160, vx: 0, vy: 2.8, r: 22 }
+    ];
+
     container.innerHTML = `
-      <canvas id="osc-canvas" class="osc-canvas" width="520" height="150"></canvas>
-      <div class="osc-sliders">
-        <div class="slider-row">
-          <label for="sl-freq">Fréquence</label>
-          <input id="sl-freq" type="range" min="30" max="70" step="2" value="${cur.freq}" />
-          <span id="val-freq" class="mono" style="width:52px;text-align:right;">${cur.freq} Hz</span>
-        </div>
-        <div class="slider-row">
-          <label for="sl-amp">Amplitude</label>
-          <input id="sl-amp" type="range" min="30" max="90" step="5" value="${cur.amp}" />
-          <span id="val-amp" class="mono" style="width:52px;text-align:right;">${cur.amp}%</span>
-        </div>
-        <div class="slider-row">
-          <label for="sl-phase">Phase</label>
-          <input id="sl-phase" type="range" min="1" max="5" step="1" value="${cur.phase}" />
-          <span id="val-phase" class="mono" style="width:52px;text-align:right;">${cur.phase}</span>
-        </div>
+      <div class="mini-hud">
+        <span>Actes récupérés : <strong id="m4-count" class="mono" style="color:#fbbf24;">0 / 4</strong></span>
+        <span>ZQSD / Flèches ou maintiens clic/doigt pour te déplacer</span>
       </div>
-      <div style="text-align:center;margin-top:16px;">
-        <button id="btn-check-osc" class="btn btn-primary">💜 Synchroniser les 70 000 Army Bombs</button>
+      <canvas id="mini-c" class="mini-canvas" width="580" height="320"></canvas>
+    `;
+    const canvas = container.querySelector('#mini-c');
+    const ctx = canvas.getContext('2d');
+    const countEl = container.querySelector('#m4-count');
+
+    const onKD = (e) => { keys[e.key.toLowerCase()] = true; };
+    const onKU = (e) => { keys[e.key.toLowerCase()] = false; };
+    window.addEventListener('keydown', onKD);
+    window.addEventListener('keyup', onKU);
+    regCleanup(() => {
+      window.removeEventListener('keydown', onKD);
+      window.removeEventListener('keyup', onKU);
+    });
+
+    const setPtr = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointerTarget = {
+        x: ((e.clientX - rect.left) / rect.width) * canvas.width,
+        y: ((e.clientY - rect.top) / rect.height) * canvas.height
+      };
+    };
+    canvas.addEventListener('pointerdown', setPtr);
+    canvas.addEventListener('pointermove', (e) => { if (e.buttons > 0 || e.pointerType === 'touch') setPtr(e); });
+    canvas.addEventListener('pointerup', () => { pointerTarget = null; });
+
+    const hitsWall = (nx, ny) =>
+      walls.some((w) => nx + player.r > w.x && nx - player.r < w.x + w.w && ny + player.r > w.y && ny - player.r < w.y + w.h);
+
+    let raf = 0;
+    const loop = () => {
+      let vx = 0;
+      let vy = 0;
+      if (keys['arrowleft'] || keys['q'] || keys['a']) vx -= 1;
+      if (keys['arrowright'] || keys['d']) vx += 1;
+      if (keys['arrowup'] || keys['z'] || keys['w']) vy -= 1;
+      if (keys['arrowdown'] || keys['s']) vy += 1;
+
+      if (vx === 0 && vy === 0 && pointerTarget) {
+        const dx = pointerTarget.x - player.x;
+        const dy = pointerTarget.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 6) {
+          vx = dx / dist;
+          vy = dy / dist;
+        }
+      } else if (vx !== 0 && vy !== 0) {
+        vx *= 0.707;
+        vy *= 0.707;
+      }
+
+      const nx = Math.max(16, Math.min(canvas.width - 16, player.x + vx * player.speed));
+      if (!hitsWall(nx, player.y)) player.x = nx;
+      const ny = Math.max(16, Math.min(canvas.height - 16, player.y + vy * player.speed));
+      if (!hitsWall(player.x, ny)) player.y = ny;
+
+      ctx.fillStyle = '#080418';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Walls
+      ctx.fillStyle = '#2d1657';
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 1.5;
+      walls.forEach((w) => {
+        ctx.fillRect(w.x, w.y, w.w, w.h);
+        ctx.strokeRect(w.x, w.y, w.w, w.h);
+      });
+
+      // Patrolling shadows
+      shadows.forEach((s) => {
+        s.y += s.vy;
+        if (s.y < 32 || s.y > canvas.height - 32) s.vy = -s.vy;
+
+        const radG = ctx.createRadialGradient(s.x, s.y, 4, s.x, s.y, s.r);
+        radG.addColorStop(0, 'rgba(251, 113, 133, 0.85)');
+        radG.addColorStop(1, 'rgba(251, 113, 133, 0.08)');
+        ctx.fillStyle = radG;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (!solved && Math.hypot(player.x - s.x, player.y - s.y) < player.r + s.r - 4) {
+          player.x = 46;
+          player.y = 160;
+          pointerTarget = null;
+          window.boraAudio.playError();
+          setFeedback('Repéré par une ombre ! Retour à l’entrée (+5 min).', false);
+          callbacks.onWrong();
+        }
+      });
+
+      // Orbs
+      let gotCount = 0;
+      orbs.forEach((o) => {
+        if (!o.got && Math.hypot(player.x - o.x, player.y - o.y) < 22) {
+          o.got = true;
+          window.boraAudio.playClue();
+          callbacks.onScore(90);
+        }
+        if (o.got) {
+          gotCount++;
+          return;
+        }
+        ctx.save();
+        ctx.shadowColor = '#fbbf24';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, 11, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 11px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(o.name, o.x, o.y - 16);
+        ctx.restore();
+      });
+
+      // Player sprite
+      ctx.save();
+      ctx.shadowColor = '#c084fc';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#e9d5ff';
+      ctx.beginPath();
+      ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      countEl.textContent = `${gotCount} / 4`;
+      if (gotCount === 4 && !solved) {
+        solved = true;
+        setFeedback('✦ Les 4 actes de Wembley sont réunis ! Setlist scellée !', true);
+        callbacks.onSolve();
+      }
+      if (!solved) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    regCleanup(() => cancelAnimationFrame(raf));
+    return;
+  }
+
+  // =========================================================================
+  // 5. NEW YORK — TIMING LOCK (4 Precision Skill Gauges)
+  // =========================================================================
+  if (p.type === 'timing_lock') {
+    const gauges = [
+      { label: 'CIRCUIT A', pos: 0.1, dir: 1, speed: 0.015, zoneStart: 0.36, zoneW: 0.28, locked: false },
+      { label: 'CIRCUIT B', pos: 0.8, dir: -1, speed: 0.019, zoneStart: 0.42, zoneW: 0.24, locked: false },
+      { label: 'CIRCUIT C', pos: 0.2, dir: 1, speed: 0.023, zoneStart: 0.32, zoneW: 0.2, locked: false },
+      { label: 'CIRCUIT D', pos: 0.6, dir: -1, speed: 0.027, zoneStart: 0.44, zoneW: 0.18, locked: false }
+    ];
+    let currentIdx = 0;
+    let solved = false;
+
+    container.innerHTML = `
+      <div class="mini-hud">
+        <span>Circuits verrouillés : <strong id="m5-count" class="mono" style="color:#34d399;">0 / 4</strong></span>
+        <span>Appuie sur ESPACE ou le bouton ci-dessous</span>
+      </div>
+      <canvas id="mini-c" class="mini-canvas" width="580" height="250"></canvas>
+      <div class="mini-controls-row">
+        <button id="btn-lock-gauge" class="btn btn-primary btn-lg">⚡ VERROUILLER [ESPACE]</button>
       </div>
     `;
 
-    const canvas = container.querySelector('#osc-canvas');
+    const canvas = container.querySelector('#mini-c');
     const ctx = canvas.getContext('2d');
-    let t = 0;
+    const countEl = container.querySelector('#m5-count');
+    const lockBtn = container.querySelector('#btn-lock-gauge');
 
-    const drawWave = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Subtle grid
-      ctx.strokeStyle = 'rgba(192,132,252,0.12)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height / 2);
-      ctx.lineTo(canvas.width, canvas.height / 2);
-      ctx.stroke();
-
-      const plot = (freq, amp, phase, color, dash = []) => {
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 2.6;
-        ctx.setLineDash(dash);
-        ctx.beginPath();
-        for (let x = 0; x <= canvas.width; x += 3) {
-          const rad = (x / canvas.width) * (freq / 8) * Math.PI + phase * 1.1 + t;
-          const y = canvas.height / 2 + Math.sin(rad) * (amp * 0.65);
-          if (x === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
+    const tryLock = () => {
+      if (solved || currentIdx >= gauges.length) return;
+      const g = gauges[currentIdx];
+      if (g.pos >= g.zoneStart && g.pos <= g.zoneStart + g.zoneW) {
+        g.locked = true;
+        currentIdx++;
+        countEl.textContent = `${currentIdx} / 4`;
+        window.boraAudio.playClue();
+        callbacks.onScore(100);
+        if (currentIdx === gauges.length) {
+          solved = true;
+          setFeedback('✦ 100% de puissance stable ! Les écrans LED de New York brillent !', true);
+          callbacks.onSolve();
         }
-        ctx.stroke();
-        ctx.restore();
-      };
-
-      // Target gold dashed wave
-      plot(p.target.freq, p.target.amp, p.target.phase, '#fbbf24', [6, 5]);
-      // Player purple wave
-      plot(cur.freq, cur.amp, cur.phase, '#c084fc');
-
-      t += 0.04;
-      window._activeOscFrame = requestAnimationFrame(drawWave);
-    };
-    drawWave();
-
-    container.querySelector('#sl-freq').addEventListener('input', (e) => {
-      cur.freq = Number(e.target.value);
-      container.querySelector('#val-freq').textContent = `${cur.freq} Hz`;
-    });
-    container.querySelector('#sl-amp').addEventListener('input', (e) => {
-      cur.amp = Number(e.target.value);
-      container.querySelector('#val-amp').textContent = `${cur.amp}%`;
-    });
-    container.querySelector('#sl-phase').addEventListener('input', (e) => {
-      cur.phase = Number(e.target.value);
-      container.querySelector('#val-phase').textContent = `${cur.phase}`;
-    });
-
-    container.querySelector('#btn-check-osc').addEventListener('click', () => {
-      if (
-        cur.freq === p.target.freq &&
-        cur.amp === p.target.amp &&
-        cur.phase === p.target.phase
-      ) {
-        setFeedback('✦ Fréquence 52 Hz verrouillée ! Toutes les Army Bombs brillent en violet !', true);
-        callbacks.onSolve();
       } else {
-        setFeedback('Les ondes ne sont pas encore superposées (+5 min). Vise 52 Hz, 70% et Phase 3.', false);
+        window.boraAudio.playError();
+        setFeedback('Trop tôt ou trop tard ! Vise la bande dorée !', false);
         callbacks.onWrong();
       }
-    });
+    };
+
+    lockBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); tryLock(); });
+    const onKD = (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        tryLock();
+      }
+    };
+    window.addEventListener('keydown', onKD);
+    regCleanup(() => window.removeEventListener('keydown', onKD));
+
+    let raf = 0;
+    const loop = () => {
+      ctx.fillStyle = '#070418';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      gauges.forEach((g, i) => {
+        const y = 30 + i * 54;
+        const x0 = 115;
+        const barW = 430;
+
+        if (i === currentIdx && !g.locked) {
+          g.pos += g.dir * g.speed;
+          if (g.pos >= 1) { g.pos = 1; g.dir = -1; }
+          if (g.pos <= 0) { g.pos = 0; g.dir = 1; }
+        }
+
+        // Label
+        ctx.fillStyle = g.locked ? '#34d399' : i === currentIdx ? '#f8fafc' : '#64748b';
+        ctx.font = 'bold 12px JetBrains Mono, monospace';
+        ctx.fillText(g.label, 18, y + 20);
+
+        // Track
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.beginPath();
+        ctx.roundRect(x0, y, barW, 28, 8);
+        ctx.fill();
+
+        // Sweet spot
+        ctx.fillStyle = g.locked ? 'rgba(52,211,153,0.45)' : 'rgba(251,191,36,0.45)';
+        ctx.fillRect(x0 + g.zoneStart * barW, y, g.zoneW * barW, 28);
+
+        // Needle
+        const nx = x0 + g.pos * barW;
+        ctx.fillStyle = g.locked ? '#34d399' : '#ffffff';
+        ctx.fillRect(nx - 4, y - 4, 8, 36);
+      });
+
+      if (!solved) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    regCleanup(() => cancelAnimationFrame(raf));
     return;
   }
 
-  // 7. FINALE CONSOLE (Mikrokosmos)
-  if (p.type === 'finale') {
-    const artifacts = window.WAGONS.filter((w) => w.artifact).map((w) => w.artifact);
-    const activated = new Set();
+  // =========================================================================
+  // 6. LOS ANGELES — WHALE 52 HZ GLIDER (Wave/Flappy Arcade)
+  // =========================================================================
+  if (p.type === 'whale_glide') {
+    const TARGET = 6;
+    let passed = 0;
+    let solved = false;
+    let holding = false;
+    const whale = { x: 110, y: 155, vy: 0 };
+    const obstacles = [];
+    let tick = 0;
 
-    const render = () => {
-      const allReady = activated.size === artifacts.length;
-      container.innerHTML = `
-        <div class="finale-slots">
-          ${artifacts
-            .map((art) => {
-              const isAct = activated.has(art.id);
-              const owned = state.artifacts.includes(art.id);
-              return `
-                <button class="finale-slot ${isAct ? 'activated' : ''}" data-art="${art.id}" ${!owned ? 'disabled' : ''}>
-                  <span style="font-size:1.7rem;">${art.icon}</span>
-                  <span style="font-size:0.78rem;font-weight:600;">${art.name}</span>
-                  <span style="font-size:0.7rem;color:${isAct ? '#34d399' : '#94a3b8'};">
-                    ${isAct ? 'CONNECTÉ' : owned ? 'Cliquer pour insérer' : 'Manquant'}
-                  </span>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-        <div style="text-align:center;">
-          <button id="btn-launch-finale" class="btn btn-primary btn-lg" ${allReady ? '' : 'disabled'}>
-            ✦ LANCER 00:00 — LEVER DE RIDEAU
-          </button>
-        </div>
-      `;
+    container.innerHTML = `
+      <div class="mini-hud">
+        <span>Anneaux 52 Hz : <strong id="m6-count" class="mono" style="color:#c084fc;">0 / ${TARGET}</strong></span>
+        <span>Maintiens ESPACE ou clic/doigt pour monter</span>
+      </div>
+      <canvas id="mini-c" class="mini-canvas" width="580" height="300"></canvas>
+    `;
 
-      container.querySelectorAll('.finale-slot').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const id = btn.dataset.art;
-          if (!activated.has(id)) {
-            activated.add(id);
+    const canvas = container.querySelector('#mini-c');
+    const ctx = canvas.getContext('2d');
+    const countEl = container.querySelector('#m6-count');
+
+    const startHold = () => { holding = true; };
+    const endHold = () => { holding = false; };
+    canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(); });
+    window.addEventListener('pointerup', endHold);
+    const onKD = (e) => { if (e.code === 'Space') { e.preventDefault(); startHold(); } };
+    const onKU = (e) => { if (e.code === 'Space') endHold(); };
+    window.addEventListener('keydown', onKD);
+    window.addEventListener('keyup', onKU);
+    regCleanup(() => {
+      window.removeEventListener('pointerup', endHold);
+      window.removeEventListener('keydown', onKD);
+      window.removeEventListener('keyup', onKU);
+    });
+
+    const resetRun = () => {
+      whale.y = 150;
+      whale.vy = 0;
+      obstacles.length = 0;
+      passed = 0;
+      countEl.textContent = `0 / ${TARGET}`;
+      window.boraAudio.playError();
+      setFeedback('Interférence touchée ! On relance l’onde 52 Hz !', false);
+      callbacks.onWrong();
+    };
+
+    let raf = 0;
+    const loop = () => {
+      tick++;
+      whale.vy += holding ? -0.34 : 0.28;
+      whale.vy = Math.max(-4.5, Math.min(4.5, whale.vy));
+      whale.y += whale.vy;
+      if (whale.y < 20) { whale.y = 20; whale.vy = 0; }
+      if (whale.y > canvas.height - 20) { whale.y = canvas.height - 20; whale.vy = 0; }
+
+      if (tick % 85 === 0 && !solved) {
+        const gapY = 75 + Math.random() * 150;
+        obstacles.push({ x: canvas.width + 30, gapY, gapH: 105, scored: false });
+      }
+
+      const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      bg.addColorStop(0, '#07041a');
+      bg.addColorStop(1, '#1b0c3b');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= 3.1;
+
+        // Top & bottom interference pillars
+        const topH = o.gapY - o.gapH / 2;
+        const botY = o.gapY + o.gapH / 2;
+        ctx.fillStyle = 'rgba(251, 113, 133, 0.35)';
+        ctx.strokeStyle = '#fb7185';
+        ctx.lineWidth = 2;
+        ctx.fillRect(o.x - 14, 0, 28, topH);
+        ctx.strokeRect(o.x - 14, 0, 28, topH);
+        ctx.fillRect(o.x - 14, botY, 28, canvas.height - botY);
+        ctx.strokeRect(o.x - 14, botY, 28, canvas.height - botY);
+
+        // Glowing 52 Hz Ring in the gap
+        ctx.strokeStyle = o.scored ? '#34d399' : '#c084fc';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(o.x, o.gapY, 10, o.gapH * 0.38, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Collision check
+        if (Math.abs(whale.x - o.x) < 22) {
+          if (whale.y - 12 < topH || whale.y + 12 > botY) {
+            resetRun();
+            break;
+          } else if (!o.scored) {
+            o.scored = true;
+            passed++;
+            countEl.textContent = `${passed} / ${TARGET}`;
             window.boraAudio.playClue();
-            render();
+            callbacks.onScore(80);
+            if (passed >= TARGET) {
+              solved = true;
+              setFeedback('✦ Fréquence 52 Hz verrouillée ! Les 70 000 Army Bombs brillent !', true);
+              callbacks.onSolve();
+            }
           }
-        });
-      });
+        }
+        if (o.x < -40) obstacles.splice(i, 1);
+      }
 
-      const launchBtn = container.querySelector('#btn-launch-finale');
-      if (launchBtn) {
-        launchBtn.addEventListener('click', () => {
-          setFeedback('✦ Signal 00:00 envoyé au Stade Mikrokosmos !', true);
-          callbacks.onSolve();
-        });
+      // Draw Cosmic Whale
+      ctx.save();
+      ctx.translate(whale.x, whale.y);
+      ctx.rotate(whale.vy * 0.06);
+      ctx.shadowColor = '#c084fc';
+      ctx.shadowBlur = 16;
+      ctx.font = '28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🐋', 0, 0);
+      ctx.restore();
+
+      if (!solved) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    regCleanup(() => cancelAnimationFrame(raf));
+    return;
+  }
+
+  // =========================================================================
+  // 7. MIKROKOSMOS — INTERACTIVE FIREWORKS FINALE
+  // =========================================================================
+  if (p.type === 'finale_fireworks') {
+    const artifacts = window.WAGONS.filter((w) => w.artifact).map((w) => w.artifact);
+    let launched = 0;
+    let solved = false;
+    const bursts = [];
+
+    container.innerHTML = `
+      <div class="mini-hud">
+        <span>Artefacts lancés : <strong id="m7-count" class="mono" style="color:#fbbf24;">0 / ${artifacts.length}</strong></span>
+        <span>Clique dans le ciel ou appuie sur ESPACE !</span>
+      </div>
+      <canvas id="mini-c" class="mini-canvas" width="580" height="300"></canvas>
+    `;
+    const canvas = container.querySelector('#mini-c');
+    const ctx = canvas.getContext('2d');
+    const countEl = container.querySelector('#m7-count');
+
+    const launchAt = (x, y) => {
+      if (solved || launched >= artifacts.length) return;
+      const art = artifacts[launched];
+      launched++;
+      countEl.textContent = `${launched} / ${artifacts.length}`;
+      window.boraAudio.playSynthPad(launched % 4);
+      callbacks.onScore(150);
+
+      const colors = ['#c084fc', '#f472b6', '#fbbf24', '#38bdf8'];
+      const color = colors[launched % colors.length];
+      const parts = Array.from({ length: 34 }, (_, i) => {
+        const a = (i / 34) * Math.PI * 2;
+        const spd = 1.8 + Math.random() * 2.8;
+        return { x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, life: 55, color };
+      });
+      bursts.push({ parts, label: `${art.icon} ${art.name}`, x, y, life: 55 });
+
+      if (launched >= artifacts.length) {
+        solved = true;
+        setFeedback('✦ 00:00 ! Tout le Stade Mikrokosmos s’illumine en violet !', true);
+        setTimeout(() => callbacks.onSolve(), 1100);
       }
     };
-    render();
+
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      launchAt(
+        ((e.clientX - rect.left) / rect.width) * canvas.width,
+        ((e.clientY - rect.top) / rect.height) * canvas.height * 0.72
+      );
+    });
+    const onKD = (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        launchAt(90 + Math.random() * 400, 60 + Math.random() * 120);
+      }
+    };
+    window.addEventListener('keydown', onKD);
+    regCleanup(() => window.removeEventListener('keydown', onKD));
+
+    let raf = 0;
+    const loop = () => {
+      ctx.fillStyle = 'rgba(7, 4, 24, 0.28)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Stadium crowd lightsticks glowing brighter as you launch
+      const litRatio = launched / artifacts.length;
+      for (let i = 0; i < 42; i++) {
+        const cx = 18 + (i * 13.5);
+        const cy = 268 + Math.sin(i * 1.7) * 14;
+        ctx.fillStyle = i / 42 < litRatio ? '#c084fc' : 'rgba(255,255,255,0.12)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i];
+        b.life--;
+        b.parts.forEach((pt) => {
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.04;
+          ctx.fillStyle = pt.color;
+          ctx.globalAlpha = Math.max(0, b.life / 55);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        ctx.globalAlpha = Math.max(0, b.life / 55);
+        ctx.fillStyle = '#fff';
+        ctx.font = 'bold 13px Outfit, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(b.label, b.x, b.y);
+        ctx.globalAlpha = 1;
+        if (b.life <= 0) bursts.splice(i, 1);
+      }
+
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    regCleanup(() => cancelAnimationFrame(raf));
   }
 };
