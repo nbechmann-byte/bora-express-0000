@@ -3,216 +3,143 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BORA-EXPRESS 00:00 — La Tournée Fantôme</title>
+  <title>BORA-EXPRESS 00:00 — Arcade Action-Platformer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- Animated Night Sky Backdrop -->
-  <canvas id="bg-canvas" aria-hidden="true"></canvas>
-
-  <!-- Title / Start Overlay -->
-  <div id="title-screen" class="overlay active">
-    <div class="title-card glass-panel">
-      <div class="badge-pill">ARCADE & AVENTURE • TOURNÉE SECRÈTE</div>
-      <h1 class="game-title">
-        <span class="title-bora">BORA-EXPRESS</span>
-        <span class="title-clock">00:00</span>
-      </h1>
-      <p class="title-subtitle">Le Train des 7 Wagons — Backstage World Tour</p>
-      <p class="title-desc">
-        Déplace ton régisseur à travers les <strong>7 wagons</strong> du train de nuit (<strong>ZQSD / Flèches</strong> ou clic/tactile), ramasse les étoiles d'harmonie, interroge l'équipe et réussis <strong>7 vrais mini-jeux d'adresse, de rythme et de réflexes</strong> avant le lever de rideau !
-      </p>
-      <div class="title-actions">
-        <button id="btn-start-new" class="btn btn-primary btn-lg">
-          <span>✦ Monter à bord</span>
-        </button>
-        <button id="btn-continue" class="btn btn-secondary btn-lg hidden">
-          <span>↻ Reprendre le voyage</span>
-        </button>
+  <div id="arcade-root" class="arcade-root">
+    <!-- Top Compact Arcade Bar -->
+    <header class="top-bar">
+      <div class="top-brand">
+        <span class="brand-star">✦</span>
+        <span class="brand-name">BORA-EXPRESS <span class="mono">00:00</span></span>
       </div>
-      <div class="title-meta">
-        <span>🎮 Exploration 2D + 7 Mini-Jeux Arcade</span>
-        <span>•</span>
-        <span>PC & Mobile</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Game Interface -->
-  <div id="game-shell" class="game-shell hidden">
-    <!-- Top Backstage HUD -->
-    <header class="hud-bar glass-panel">
-      <div class="hud-brand">
-        <span class="hud-logo">✦ BORA-EXPRESS</span>
-        <span id="hud-city-badge" class="city-badge">Wagon 1/7 • Séoul</span>
-      </div>
-
-      <div class="hud-stats">
-        <div class="stat-chip" title="Horloge Backstage">
-          <span class="stat-label">HEURE</span>
-          <span id="hud-clock" class="stat-value mono">00:00</span>
-        </div>
-        <div class="stat-chip" title="Score de Tournée">
-          <span class="stat-label">SCORE</span>
-          <span id="hud-score" class="stat-value mono" style="color:#fbbf24;">0</span>
-        </div>
-        <div class="stat-chip" title="Harmonie de la Tournée">
-          <span class="stat-label">HARMONIE</span>
-          <div class="harmony-bar-wrap">
-            <div id="hud-harmony-fill" class="harmony-bar-fill" style="width: 75%"></div>
-          </div>
-          <span id="hud-harmony-val" class="stat-value mono">75%</span>
-        </div>
-      </div>
-
-      <div class="hud-controls">
-        <button id="btn-map" class="btn btn-ghost btn-sm" title="Carte de la tournée">🗺️ Tournée</button>
-        <button id="btn-hint" class="btn btn-ghost btn-sm" title="Indice du Tour Manager">📻 Indice</button>
-        <button id="btn-sound" class="btn btn-ghost btn-sm" title="Son">🔊 Son</button>
-        <button id="btn-reset" class="btn btn-ghost btn-sm" title="Recommencer">↺</button>
+      <div id="level-pills" class="level-pills" aria-label="Sélection des wagons"></div>
+      <div class="top-actions">
+        <button id="btn-music" class="icon-btn" title="Musique & Effets">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pause / Contrôles">⏸</button>
+        <button id="btn-restart-level" class="icon-btn" title="Recommencer ce wagon">↺</button>
       </div>
     </header>
 
-    <!-- Train Progress Bar (7 Wagons) -->
-    <nav class="train-track glass-panel" aria-label="Progression des wagons">
-      <div id="train-wagons-bar" class="train-wagons-bar"></div>
-    </nav>
+    <!-- Main 16:9 Full-Focus Game Viewport -->
+    <main class="viewport-wrap">
+      <canvas id="game-canvas" width="960" height="540" aria-label="Écran de jeu Bora-Express 00:00"></canvas>
 
-    <!-- Main Play Area -->
-    <main class="play-grid">
-      <!-- Left / Center: Playable 2D Wagon Canvas -->
-      <section class="scene-card glass-panel">
-        <div class="scene-header">
-          <div>
-            <div id="wagon-era" class="wagon-era">Ère HYYH • Spring Day</div>
-            <h2 id="wagon-title" class="wagon-title">Wagon 1 — Le Dortoir des Souvenirs</h2>
-          </div>
-          <span id="wagon-status-pill" class="status-pill status-locked">🔒 Incident actif</span>
-        </div>
-
-        <!-- 2D Playable Wagon Canvas -->
-        <div class="wagon-scene-wrap">
-          <canvas id="wagon-canvas" width="800" height="420" aria-label="Wagon explorable en 2D"></canvas>
-          <div class="controls-bar">
-            <span class="controls-hint">
-              🎮 <strong>ZQSD / Flèches</strong> ou <strong>Clic</strong> pour marcher • <strong>E / Espace</strong> pour interagir
-            </span>
-            <button id="btn-interact-nearby" class="btn btn-secondary btn-sm hidden">
-              ⚡ Interagir [E]
-            </button>
-          </div>
-        </div>
-
-        <!-- Touch D-Pad for Mobile / Mouse quick control -->
-        <div class="touch-pad-row">
-          <div class="dpad" aria-label="Contrôles directionnels">
-            <button class="dpad-btn" data-dir="left" aria-label="Gauche">◀</button>
-            <button class="dpad-btn" data-dir="up" aria-label="Haut">▲</button>
-            <button class="dpad-btn" data-dir="down" aria-label="Bas">▼</button>
-            <button class="dpad-btn" data-dir="right" aria-label="Droite">▶</button>
-          </div>
-          <button id="btn-mobile-action" class="btn btn-primary btn-sm">✦ Interagir / Lancer Défi</button>
-        </div>
-
-        <!-- Dialogue / Narrative Box -->
-        <div id="dialogue-box" class="dialogue-box">
-          <div id="dialogue-speaker" class="dialogue-speaker">RADIO BACKSTAGE</div>
-          <p id="dialogue-text" class="dialogue-text">
-            Déplace ton personnage dans le wagon pour ramasser les étoiles et lancer le défi backstage !
+      <!-- Title Screen Overlay -->
+      <div id="title-overlay" class="screen-overlay">
+        <div class="arcade-panel">
+          <div class="arcade-tag">ACTION-PLATFORMER • 7 WAGONS + BOSS FINAL</div>
+          <h1 class="arcade-title">
+            <span class="grad-text">BORA-EXPRESS</span>
+            <span class="mono clock-glow">00:00</span>
+          </h1>
+          <p class="arcade-sub">
+            Traverse les 7 wagons du train de nuit de <strong>Séoul</strong> jusqu'au <strong>Stade Mikrokosmos</strong> !
+            Saute de plateforme en plateforme, neutralise les Ombres avec ton <strong>Pulse Army Bomb</strong>, récupère les <strong>Cristaux de Scène</strong> et bats <strong>l'Ombre du Silence</strong> !
           </p>
-        </div>
-      </section>
 
-      <!-- Right: Mission Brief, Clues & Inventory -->
-      <aside class="side-column">
-        <div class="side-card glass-panel">
-          <div class="side-card-title">⚡ Défi du Wagon</div>
-          <p id="mission-desc" class="mission-desc"></p>
-          <button id="btn-open-puzzle" class="btn btn-primary btn-full">
-            🎮 Lancer le mini-jeu
-          </button>
-          <button id="btn-next-wagon" class="btn btn-success btn-full hidden">
-            🚆 Passer au wagon suivant →
-          </button>
-        </div>
+          <div class="controls-showcase">
+            <div class="ctrl-chip"><kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> <span>Courir</span></div>
+            <div class="ctrl-chip"><kbd>↑</kbd> / <kbd>Z</kbd> / <kbd>Espace</kbd> <span>Saut & Double-Saut</span></div>
+            <div class="ctrl-chip"><kbd>X</kbd> / <kbd>E</kbd> / <kbd>Shift</kbd> <span>Pulse Army Bomb</span></div>
+          </div>
 
-        <div class="side-card glass-panel">
-          <div class="side-card-title">🔍 Découvertes (<span id="clues-count">0/0</span>)</div>
-          <ul id="clues-list" class="clues-list"></ul>
+          <div class="arcade-btns">
+            <button id="btn-play" class="btn-arcade btn-main">▶ JOUER</button>
+            <button id="btn-continue" class="btn-arcade btn-alt hidden">↻ CONTINUER</button>
+          </div>
         </div>
+      </div>
 
-        <div class="side-card glass-panel">
-          <div class="side-card-title">✨ Artefacts (<span id="artifacts-count">0/6</span>)</div>
-          <div id="inventory-grid" class="inventory-grid"></div>
+      <!-- Level Intro / Pause Overlay -->
+      <div id="pause-overlay" class="screen-overlay hidden">
+        <div class="arcade-panel compact">
+          <div class="arcade-tag">PAUSE</div>
+          <h2 class="panel-heading">Commandes du jeu</h2>
+          <div class="controls-showcase">
+            <div class="ctrl-chip"><kbd>←</kbd><kbd>→</kbd> / <kbd>Q</kbd><kbd>D</kbd> <span>Courir</span></div>
+            <div class="ctrl-chip"><kbd>Espace</kbd> / <kbd>Z</kbd> / <kbd>↑</kbd> <span>Saut (x2)</span></div>
+            <div class="ctrl-chip"><kbd>X</kbd> / <kbd>E</kbd> / <kbd>Shift</kbd> <span>Pulse Lumière</span></div>
+          </div>
+          <p class="pause-tip">Astuce : Utilise ton <strong>Pulse Lumière</strong> pour étourdir les ombres, casser les cristaux sombres et frapper le Boss final !</p>
+          <div class="arcade-btns">
+            <button id="btn-resume" class="btn-arcade btn-main">▶ REPRENDRE</button>
+            <button id="btn-full-reset" class="btn-arcade btn-alt">↺ NOUVELLE PARTIE</button>
+          </div>
         </div>
-      </aside>
+      </div>
+
+      <!-- Level Clear Banner Overlay -->
+      <div id="clear-overlay" class="screen-overlay hidden">
+        <div class="arcade-panel compact">
+          <div id="clear-tag" class="arcade-tag tag-green">WAGON DÉBLOQUÉ !</div>
+          <h2 id="clear-title" class="panel-heading">Séoul — Terminé !</h2>
+          <p id="clear-artifact" class="clear-artifact">🌸 Fleur Smeraldo récupérée !</p>
+          <div class="clear-stats">
+            <div><span class="cs-lbl">SCORE</span><strong id="clear-score" class="mono">0</strong></div>
+            <div><span class="cs-lbl">NOTES</span><strong id="clear-notes" class="mono">0</strong></div>
+          </div>
+          <div class="arcade-btns">
+            <button id="btn-next-level" class="btn-arcade btn-main">🚆 WAGON SUIVANT →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="victory-overlay" class="screen-overlay hidden">
+        <div class="arcade-panel">
+          <div class="arcade-tag tag-gold">✦ CONCERT SAUVÉ • STADE MIKROKOSMOS ✦</div>
+          <h2 class="arcade-title" style="font-size:2.2rem;">
+            <span class="grad-text">VICTOIRE 00:00 !</span>
+          </h2>
+          <p class="arcade-sub">
+            Tu as vaincu <strong>l'Ombre du Silence</strong> et synchronisé les 70 000 Army Bombs ! Tout le stade brille en violet.
+          </p>
+          <div class="victory-rank-box">
+            <div class="rank-letter" id="v-rank">S</div>
+            <div class="rank-details">
+              <div>Score final : <strong id="v-score" class="mono">0</strong></div>
+              <div>Notes récoltées : <strong id="v-notes" class="mono">0</strong></div>
+              <div>Temps total : <strong id="v-time" class="mono">00:00</strong></div>
+            </div>
+          </div>
+          <div class="arcade-btns">
+            <button id="btn-play-again" class="btn-arcade btn-main">✦ REJOUER LA TOURNÉE</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Touch Arcade Controls (Mobile / Tablet) -->
+      <div id="touch-controls" class="touch-controls" aria-label="Contrôles tactiles">
+        <div class="touch-left">
+          <button class="t-btn" data-act="left" aria-label="Gauche">◀</button>
+          <button class="t-btn" data-act="right" aria-label="Droite">▶</button>
+        </div>
+        <div class="touch-right">
+          <button class="t-btn t-pulse" data-act="pulse" aria-label="Pulse Army Bomb">⚡</button>
+          <button class="t-btn t-jump" data-act="jump" aria-label="Sauter">▲</button>
+        </div>
+      </div>
     </main>
-  </div>
 
-  <!-- Arcade Mini-Game Modal -->
-  <div id="puzzle-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-game glass-panel">
-      <div class="modal-header">
-        <div>
-          <div id="puzzle-subtitle" class="modal-subtitle">MINI-JEU BACKSTAGE</div>
-          <h3 id="puzzle-title" class="modal-title">Défi du Wagon</h3>
-        </div>
-        <button id="btn-close-puzzle" class="btn btn-ghost btn-sm" aria-label="Fermer">✕</button>
-      </div>
-      <p id="puzzle-instructions" class="modal-instructions"></p>
-      <div id="puzzle-body" class="puzzle-body"></div>
-      <div id="puzzle-feedback" class="puzzle-feedback"></div>
-    </div>
-  </div>
-
-  <!-- World Tour Map Modal -->
-  <div id="map-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-    <div class="modal-card modal-wide glass-panel">
-      <div class="modal-header">
-        <div>
-          <div class="modal-subtitle">ITINÉRAIRE DU BORA-EXPRESS</div>
-          <h3 class="modal-title">Carte de la Tournée Mondiale</h3>
-        </div>
-        <button id="btn-close-map" class="btn btn-ghost btn-sm" aria-label="Fermer">✕</button>
-      </div>
-      <div id="tour-map-container" class="tour-map-container"></div>
-    </div>
-  </div>
-
-  <!-- Victory / Finale Overlay -->
-  <div id="victory-screen" class="overlay hidden">
-    <div class="victory-card glass-panel">
-      <div class="badge-pill badge-gold">✦ RIDEAU LEVÉ • STADE MIKROKOSMOS ✦</div>
-      <h2 class="victory-title">Le Concert Peut Commencer !</h2>
-      <p class="victory-subtitle">
-        Grâce à ton agilité et ton sens du rythme, les 70 000 Army Bombs illuminent la nuit d'un violet éclatant.
-      </p>
-      <div class="victory-stats">
-        <div class="v-stat">
-          <span class="v-label">Score Final</span>
-          <span id="final-score" class="v-val mono">0</span>
-        </div>
-        <div class="v-stat">
-          <span class="v-label">Harmonie</span>
-          <span id="final-harmony" class="v-val mono">100%</span>
-        </div>
-        <div class="v-stat">
-          <span class="v-label">Rang Backstage</span>
-          <span id="final-rank" class="v-val">Légende Bora</span>
-        </div>
-      </div>
-      <div class="victory-artifacts" id="final-artifacts"></div>
-      <div class="title-actions">
-        <button id="btn-replay" class="btn btn-primary btn-lg">✦ Rejouer la tournée</button>
-      </div>
-    </div>
+    <!-- Bottom Slim Controls Legend -->
+    <footer class="bottom-bar">
+      <span><strong>← → / Q D</strong> Courir</span>
+      <span>•</span>
+      <span><strong>Espace / Z / ↑</strong> Saut &amp; Double-Saut</span>
+      <span>•</span>
+      <span><strong>X / E / Shift</strong> Pulse Army Bomb (attaque &amp; interrupteurs)</span>
+      <span>•</span>
+      <span><strong>R</strong> Recommencer wagon</span>
+    </footer>
   </div>
 
   <script src="audio.js"></script>
-  <script src="puzzles.js"></script>
+  <script src="levels.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

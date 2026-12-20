@@ -1,15 +1,18 @@
-# ✦ BORA-EXPRESS 00:00 — La Tournée Fantôme
+# ✦ BORA-EXPRESS 00:00 — Action-Platformer Arcade
 
-Jeu d'aventure et d'arcade web interactif dans l'univers de BTS mêlant exploration 2D ferroviaire (*Le Train des 7 Wagons*) et défis backstage autour du monde (*Backstage 00:00*).
+Jeu vidéo **action-platformer 2D** à défilement latéral dans l'univers de BTS : traverse les **7 wagons** du train de nuit de **Séoul** jusqu'au **Stade Mikrokosmos**, affronte les Ombres avec ton **Pulse Army Bomb**, collecte les **Cristaux de Scène** et bats le **Boss Final : L'Ombre du Silence** !
 
-## 🎮 Comment jouer
-1. **Déplace ton personnage** dans chaque wagon avec **ZQSD / Flèches**, le **D-pad tactile** ou un **clic/tap** sur le sol.
-2. **Ramasse les étoiles dorées (★)** pour augmenter ton score et ton Harmonie, et approche-toi des personnages/objets pour interagir (`E` / `Espace`).
-3. **Réussis les 7 mini-jeux d'adresse, de rythme et de réflexes** :
-   - **Wagon 1 (Séoul)** : *Chasse aux Pétales Smeraldo* (attrape & esquive)
-   - **Wagon 2 (Tokyo)** : *Rayon de Scène* (visée laser & rebonds sur miroirs)
-   - **Wagon 3 (Paris)** : *Rythme du Stade* (jeu de rythme 4 pistes `D F J K`)
-   - **Wagon 4 (Londres)** : *Labyrinthe des Ombres* (infiltration & esquive de faisceaux)
-   - **Wagon 5 (New York)** : *Surcharge Néon* (timing de précision sur 4 circuits)
-   - **Wagon 6 (Los Angeles)** : *Vol de la Baleine 52 Hz* (vol arcade à travers les anneaux)
-   - **Wagon 7 (Mikrokosmos)** : *Feux d'Artifice 00:00* (final musical interactif)
+## 🎮 Contrôles
+- **Courir :** `←` `→` ou `Q` `D` (ou boutons tactiles sur mobile)
+- **Saut & Double-Saut :** `Espace`, `Z`, `W` ou `↑`
+- **Pulse Army Bomb (attaque) :** `X`, `E` ou `Shift`
+- **Pause / Recommencer :** `Échap` / `R`
+
+## 🚆 Les 7 Niveaux
+1. **Séoul** (*Spring Day*) — Dortoir enneigé, ressorts & Ombres
+2. **Tokyo** (*Wings*) — Plateformes dorées mobiles & lasers rythmiques
+3. **Paris** (*Love Yourself*) — Pads musicaux synthétiseurs interactifs
+4. **Londres** (*Map of the Soul*) — Labyrinthe vertical & Gardes d'Ombre
+5. **New York** (*Dynamite • Butter*) — Ressorts haute vitesse & arcs laser
+6. **Los Angeles** (*Whalien 52*) — Océan cosmique à gravité lunaire 52 Hz
+7. **Stade Mikrokosmos** (*Grand Final 00:00*) — **Combat de Boss** contre *L'Ombre du Silence*
