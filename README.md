@@ -1,18 +1,15 @@
-# ✦ BORA-EXPRESS 00:00 — Action-Platformer Arcade
+# ✦ BORA-EXPRESS : STARLIGHT TOUR — Roguelite Action-Musical
 
-Jeu vidéo **action-platformer 2D** à défilement latéral dans l'univers de BTS : traverse les **7 wagons** du train de nuit de **Séoul** jusqu'au **Stade Mikrokosmos**, affronte les Ombres avec ton **Pulse Army Bomb**, collecte les **Cristaux de Scène** et bats le **Boss Final : L'Ombre du Silence** !
+Roguelite d'action-musical en vue de dessus (*Hades × Vampire Survivors*) dans un train de nuit cosmique — conçu avec boutique cosmétique (Avatars, Lightsticks, Familiers, Traînées de Dash) et progression permanente (Atelier de Talents).
 
 ## 🎮 Contrôles
-- **Courir :** `←` `→` ou `Q` `D` (ou boutons tactiles sur mobile)
-- **Saut & Double-Saut :** `Espace`, `Z`, `W` ou `↑`
-- **Pulse Army Bomb (attaque) :** `X`, `E` ou `Shift`
-- **Pause / Recommencer :** `Échap` / `R`
+- **Bouger (360°) :** `ZQSD` / `WASD` / `Flèches` (ou joystick virtuel tactile sur mobile)
+- **Tirer :** Visée automatique (`🎯 Auto`) ou visée souris (`🖱️ Souris`)
+- **Dash invincible :** `Espace`, `Shift` ou clic droit *(Esquive Parfaite près d'un tir ennemi = ralenti + charge Fever !)*
+- **ENCORE FEVER (Mode Ultime) :** `F` ou `E` quand la jauge atteint 100%
 
-## 🚆 Les 7 Niveaux
-1. **Séoul** (*Spring Day*) — Dortoir enneigé, ressorts & Ombres
-2. **Tokyo** (*Wings*) — Plateformes dorées mobiles & lasers rythmiques
-3. **Paris** (*Love Yourself*) — Pads musicaux synthétiseurs interactifs
-4. **Londres** (*Map of the Soul*) — Labyrinthe vertical & Gardes d'Ombre
-5. **New York** (*Dynamite • Butter*) — Ressorts haute vitesse & arcs laser
-6. **Los Angeles** (*Whalien 52*) — Océan cosmique à gravité lunaire 52 Hz
-7. **Stade Mikrokosmos** (*Grand Final 00:00*) — **Combat de Boss** contre *L'Ombre du Silence*
+## ✨ Fonctionnalités
+- **5 Villes & 5 Boss uniques :** Séoul (*Chef d'Ombre*), Tokyo (*Prisme Brisé*), Paris (*Dissonance* + Zone Rythme), Londres (*Fantôme de Wembley* + Spotlight), Stade Mikrokosmos (*L'Éclipse du Silence*)
+- **10 Cartes de Pouvoirs synergiques** (choix de 1 parmi 3 après chaque vague : *Tir Éventail*, *Orbes Smeraldo*, *Solo Électrique*, *Bass Drop*, *Écho 52 Hz*, *Pluie d'Étoiles*…)
+- **Boutique Cosmétique & Avatar :** 5 Avatars, 4 Lightsticks, 4 Familiers, 4 Traînées de Dash
+- **Atelier de Talents Permanents :** +PV max, +Dégâts, +Vitesse, +Aimant, +Bonus Gemmes

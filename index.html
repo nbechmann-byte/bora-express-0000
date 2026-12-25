@@ -3,143 +3,182 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BORA-EXPRESS 00:00 — Arcade Action-Platformer</title>
+  <title>BORA-EXPRESS : STARLIGHT TOUR — Roguelite Action-Musical</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="arcade-root" class="arcade-root">
-    <!-- Top Compact Arcade Bar -->
+  <div id="app-root" class="app-root">
+    <!-- Top Compact Bar -->
     <header class="top-bar">
-      <div class="top-brand">
-        <span class="brand-star">✦</span>
-        <span class="brand-name">BORA-EXPRESS <span class="mono">00:00</span></span>
+      <div class="brand">
+        <span class="brand-icon">✦</span>
+        <span class="brand-title">BORA-EXPRESS <span class="brand-sub">STARLIGHT TOUR</span></span>
       </div>
-      <div id="level-pills" class="level-pills" aria-label="Sélection des wagons"></div>
+      <div class="top-center">
+        <div class="currency-pill" title="Gemmes Starlight gagnées en jeu">
+          <span>💎</span>
+          <strong id="hud-gems" class="mono">0</strong>
+        </div>
+        <div class="currency-pill" title="Meilleur score">
+          <span>🏆</span>
+          <strong id="hud-best" class="mono">0</strong>
+        </div>
+      </div>
       <div class="top-actions">
-        <button id="btn-music" class="icon-btn" title="Musique & Effets">🔊</button>
-        <button id="btn-pause" class="icon-btn" title="Pause / Contrôles">⏸</button>
-        <button id="btn-restart-level" class="icon-btn" title="Recommencer ce wagon">↺</button>
+        <button id="btn-open-shop" class="top-btn">🛍️ Avatar & Boutique</button>
+        <button id="btn-open-workshop" class="top-btn">⚡ Talents</button>
+        <button id="btn-autoaim" class="top-btn" title="Visée auto ou souris">🎯 Auto</button>
+        <button id="btn-sound" class="top-btn icon-only" title="Son">🔊</button>
+        <button id="btn-pause" class="top-btn icon-only" title="Pause">⏸</button>
       </div>
     </header>
 
-    <!-- Main 16:9 Full-Focus Game Viewport -->
+    <!-- Main 16:9 Full-Focus Arena Viewport -->
     <main class="viewport-wrap">
-      <canvas id="game-canvas" width="960" height="540" aria-label="Écran de jeu Bora-Express 00:00"></canvas>
+      <canvas id="game-canvas" width="960" height="540" aria-label="Arène de jeu Bora-Express"></canvas>
 
-      <!-- Title Screen Overlay -->
-      <div id="title-overlay" class="screen-overlay">
-        <div class="arcade-panel">
-          <div class="arcade-tag">ACTION-PLATFORMER • 7 WAGONS + BOSS FINAL</div>
-          <h1 class="arcade-title">
-            <span class="grad-text">BORA-EXPRESS</span>
-            <span class="mono clock-glow">00:00</span>
+      <!-- TITLE SCREEN -->
+      <div id="screen-title" class="overlay">
+        <div class="modal-box title-box">
+          <div class="pill-tag">ROGUELITE ACTION-MUSICAL • 5 VILLES &amp; 5 BOSS</div>
+          <h1 class="hero-title">
+            <span class="grad-title">BORA-EXPRESS</span>
+            <span class="hero-sub">STARLIGHT TOUR</span>
           </h1>
-          <p class="arcade-sub">
-            Traverse les 7 wagons du train de nuit de <strong>Séoul</strong> jusqu'au <strong>Stade Mikrokosmos</strong> !
-            Saute de plateforme en plateforme, neutralise les Ombres avec ton <strong>Pulse Army Bomb</strong>, récupère les <strong>Cristaux de Scène</strong> et bats <strong>l'Ombre du Silence</strong> !
+          <p class="hero-desc">
+            Affronte des vagues d'Ombres dans un train de nuit cosmique, choisis des <strong>cartes de pouvoirs synergiques</strong> entre chaque wagon, déchaîne le mode <strong>ENCORE FEVER</strong> et personnalise ton <strong>avatar, lightstick et familier</strong> !
           </p>
 
-          <div class="controls-showcase">
-            <div class="ctrl-chip"><kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> <span>Courir</span></div>
-            <div class="ctrl-chip"><kbd>↑</kbd> / <kbd>Z</kbd> / <kbd>Espace</kbd> <span>Saut & Double-Saut</span></div>
-            <div class="ctrl-chip"><kbd>X</kbd> / <kbd>E</kbd> / <kbd>Shift</kbd> <span>Pulse Army Bomb</span></div>
+          <div class="keys-row">
+            <div class="key-chip"><kbd>ZQSD</kbd>/<kbd>Flèches</kbd> Bouger</div>
+            <div class="key-chip"><kbd>Espace</kbd>/<kbd>Shift</kbd> Dash invincible</div>
+            <div class="key-chip"><kbd>F</kbd>/<kbd>E</kbd> Encore Fever</div>
+            <div class="key-chip"><kbd>Souris</kbd> ou <strong>Auto-Aim</strong></div>
           </div>
 
-          <div class="arcade-btns">
-            <button id="btn-play" class="btn-arcade btn-main">▶ JOUER</button>
-            <button id="btn-continue" class="btn-arcade btn-alt hidden">↻ CONTINUER</button>
+          <div class="cta-row">
+            <button id="btn-start-run" class="btn-main btn-xl">▶ LANCER UNE RUN</button>
+            <button id="btn-title-shop" class="btn-sec">🛍️ Boutique &amp; Avatar</button>
+            <button id="btn-title-workshop" class="btn-sec">⚡ Talents permanents</button>
           </div>
         </div>
       </div>
 
-      <!-- Level Intro / Pause Overlay -->
-      <div id="pause-overlay" class="screen-overlay hidden">
-        <div class="arcade-panel compact">
-          <div class="arcade-tag">PAUSE</div>
-          <h2 class="panel-heading">Commandes du jeu</h2>
-          <div class="controls-showcase">
-            <div class="ctrl-chip"><kbd>←</kbd><kbd>→</kbd> / <kbd>Q</kbd><kbd>D</kbd> <span>Courir</span></div>
-            <div class="ctrl-chip"><kbd>Espace</kbd> / <kbd>Z</kbd> / <kbd>↑</kbd> <span>Saut (x2)</span></div>
-            <div class="ctrl-chip"><kbd>X</kbd> / <kbd>E</kbd> / <kbd>Shift</kbd> <span>Pulse Lumière</span></div>
-          </div>
-          <p class="pause-tip">Astuce : Utilise ton <strong>Pulse Lumière</strong> pour étourdir les ombres, casser les cristaux sombres et frapper le Boss final !</p>
-          <div class="arcade-btns">
-            <button id="btn-resume" class="btn-arcade btn-main">▶ REPRENDRE</button>
-            <button id="btn-full-reset" class="btn-arcade btn-alt">↺ NOUVELLE PARTIE</button>
-          </div>
+      <!-- ROGUELITE 3-CARD SKILL DRAFT OVERLAY -->
+      <div id="screen-draft" class="overlay hidden">
+        <div class="modal-box draft-box">
+          <div class="pill-tag tag-gold">✦ WAGON NETTOYÉ — CHOISIS TON POUVOIR ✦</div>
+          <h2 id="draft-heading" class="modal-title">Amélioration de Tournée</h2>
+          <p id="draft-sub" class="modal-sub">Choisis 1 carte pour créer des synergies dévastatrices :</p>
+          <div id="draft-cards" class="draft-cards"></div>
         </div>
       </div>
 
-      <!-- Level Clear Banner Overlay -->
-      <div id="clear-overlay" class="screen-overlay hidden">
-        <div class="arcade-panel compact">
-          <div id="clear-tag" class="arcade-tag tag-green">WAGON DÉBLOQUÉ !</div>
-          <h2 id="clear-title" class="panel-heading">Séoul — Terminé !</h2>
-          <p id="clear-artifact" class="clear-artifact">🌸 Fleur Smeraldo récupérée !</p>
-          <div class="clear-stats">
-            <div><span class="cs-lbl">SCORE</span><strong id="clear-score" class="mono">0</strong></div>
-            <div><span class="cs-lbl">NOTES</span><strong id="clear-notes" class="mono">0</strong></div>
-          </div>
-          <div class="arcade-btns">
-            <button id="btn-next-level" class="btn-arcade btn-main">🚆 WAGON SUIVANT →</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Victory Overlay -->
-      <div id="victory-overlay" class="screen-overlay hidden">
-        <div class="arcade-panel">
-          <div class="arcade-tag tag-gold">✦ CONCERT SAUVÉ • STADE MIKROKOSMOS ✦</div>
-          <h2 class="arcade-title" style="font-size:2.2rem;">
-            <span class="grad-text">VICTOIRE 00:00 !</span>
-          </h2>
-          <p class="arcade-sub">
-            Tu as vaincu <strong>l'Ombre du Silence</strong> et synchronisé les 70 000 Army Bombs ! Tout le stade brille en violet.
-          </p>
-          <div class="victory-rank-box">
-            <div class="rank-letter" id="v-rank">S</div>
-            <div class="rank-details">
-              <div>Score final : <strong id="v-score" class="mono">0</strong></div>
-              <div>Notes récoltées : <strong id="v-notes" class="mono">0</strong></div>
-              <div>Temps total : <strong id="v-time" class="mono">00:00</strong></div>
+      <!-- SHOP & AVATAR CUSTOMIZER OVERLAY -->
+      <div id="screen-shop" class="overlay hidden">
+        <div class="modal-box wide-box">
+          <div class="modal-head">
+            <div>
+              <div class="pill-tag">BOUTIQUE COSMÉTIQUE &amp; PERSONNALISATION</div>
+              <h2 class="modal-title">Avatar, Lightsticks &amp; Familiers</h2>
+            </div>
+            <div class="shop-head-right">
+              <div class="currency-pill"><span>💎</span><strong id="shop-gems" class="mono">0</strong></div>
+              <button id="btn-demo-gems" class="top-btn" title="Mode démo : tester la boutique">+500 💎 (Démo)</button>
+              <button id="btn-close-shop" class="top-btn icon-only">✕</button>
             </div>
           </div>
-          <div class="arcade-btns">
-            <button id="btn-play-again" class="btn-arcade btn-main">✦ REJOUER LA TOURNÉE</button>
+          <div class="shop-tabs" id="shop-tabs">
+            <button class="tab-btn active" data-cat="avatars">👤 Avatars</button>
+            <button class="tab-btn" data-cat="weapons">🎤 Lightsticks</button>
+            <button class="tab-btn" data-cat="pets">🐋 Familiers</button>
+            <button class="tab-btn" data-cat="trails">✨ Traînées Dash</button>
+          </div>
+          <div id="shop-grid" class="shop-grid"></div>
+        </div>
+      </div>
+
+      <!-- META-UPGRADES WORKSHOP OVERLAY -->
+      <div id="screen-workshop" class="overlay hidden">
+        <div class="modal-box wide-box">
+          <div class="modal-head">
+            <div>
+              <div class="pill-tag tag-cyan">ATELIER DU TRAIN • PROGRESSION PERMANENTE</div>
+              <h2 class="modal-title">Talents Permanents</h2>
+            </div>
+            <div class="shop-head-right">
+              <div class="currency-pill"><span>💎</span><strong id="workshop-gems" class="mono">0</strong></div>
+              <button id="btn-close-workshop" class="top-btn icon-only">✕</button>
+            </div>
+          </div>
+          <p class="modal-sub" style="text-align:left;margin-bottom:12px;">
+            Ces améliorations restent actives pour toutes tes futures runs !
+          </p>
+          <div id="workshop-grid" class="workshop-grid"></div>
+        </div>
+      </div>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="screen-pause" class="overlay hidden">
+        <div class="modal-box compact-box">
+          <div class="pill-tag">PAUSE</div>
+          <h2 class="modal-title">Run en pause</h2>
+          <div id="pause-build" class="pause-build"></div>
+          <div class="cta-row">
+            <button id="btn-resume" class="btn-main">▶ REPRENDRE</button>
+            <button id="btn-quit-run" class="btn-sec">↺ ABANDONNER LA RUN</button>
           </div>
         </div>
       </div>
 
-      <!-- Touch Arcade Controls (Mobile / Tablet) -->
-      <div id="touch-controls" class="touch-controls" aria-label="Contrôles tactiles">
-        <div class="touch-left">
-          <button class="t-btn" data-act="left" aria-label="Gauche">◀</button>
-          <button class="t-btn" data-act="right" aria-label="Droite">▶</button>
+      <!-- RUN END (GAME OVER / VICTORY) OVERLAY -->
+      <div id="screen-end" class="overlay hidden">
+        <div class="modal-box compact-box">
+          <div id="end-tag" class="pill-tag tag-gold">FIN DE RUN</div>
+          <h2 id="end-title" class="modal-title">Tournée Terminée !</h2>
+          <p id="end-sub" class="modal-sub"></p>
+          <div class="end-stats">
+            <div class="es-card"><span>SCORE</span><strong id="end-score" class="mono">0</strong></div>
+            <div class="es-card"><span>GEMMES</span><strong id="end-gems" class="mono" style="color:#38bdf8;">+0 💎</strong></div>
+            <div class="es-card"><span>RANG</span><strong id="end-rank" class="mono" style="color:#fbbf24;">A</strong></div>
+          </div>
+          <div class="cta-row">
+            <button id="btn-retry" class="btn-main">▶ REJOUER</button>
+            <button id="btn-end-shop" class="btn-sec">🛍️ Boutique</button>
+            <button id="btn-end-workshop" class="btn-sec">⚡ Talents</button>
+          </div>
         </div>
-        <div class="touch-right">
-          <button class="t-btn t-pulse" data-act="pulse" aria-label="Pulse Army Bomb">⚡</button>
-          <button class="t-btn t-jump" data-act="jump" aria-label="Sauter">▲</button>
+      </div>
+
+      <!-- Mobile Touch Controls -->
+      <div id="touch-ui" class="touch-ui">
+        <div id="joy-zone" class="joy-zone">
+          <div id="joy-knob" class="joy-knob"></div>
+        </div>
+        <div class="touch-btns">
+          <button id="t-fever" class="t-circle t-fever">★</button>
+          <button id="t-dash" class="t-circle t-dash">⚡</button>
         </div>
       </div>
     </main>
 
-    <!-- Bottom Slim Controls Legend -->
+    <!-- Bottom Legend -->
     <footer class="bottom-bar">
-      <span><strong>← → / Q D</strong> Courir</span>
+      <span><strong>ZQSD / Flèches</strong> Bouger</span>
       <span>•</span>
-      <span><strong>Espace / Z / ↑</strong> Saut &amp; Double-Saut</span>
+      <span><strong>Espace / Shift</strong> Dash invincible (Esquive Parfaite = Ralenti !)</span>
       <span>•</span>
-      <span><strong>X / E / Shift</strong> Pulse Army Bomb (attaque &amp; interrupteurs)</span>
+      <span><strong>F / E</strong> Activer ENCORE FEVER</span>
       <span>•</span>
-      <span><strong>R</strong> Recommencer wagon</span>
+      <span><strong>Clic / Auto-Aim</strong> Tirer</span>
     </footer>
   </div>
 
   <script src="audio.js"></script>
-  <script src="levels.js"></script>
+  <script src="data.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
