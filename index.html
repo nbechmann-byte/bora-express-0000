@@ -3,19 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>STARLIGHT SPIRITS — RPG 2.5D Isométrique</title>
+  <title>STARLIGHT SPIRITS 3D — Diorama RPG Isométrique</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=5" />
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
 </head>
 <body>
   <div id="rpg-root" class="rpg-root">
-    <!-- Full-Focus 16:9 2.5D Isometric Diorama Viewport -->
+    <!-- Full-Focus 16:9 3D Isometric Diorama Viewport -->
     <main class="viewport-wrap">
-      <canvas id="iso-canvas" width="960" height="540" aria-label="Monde 2.5D Isométrique Starlight Spirits"></canvas>
+      <!-- Three.js WebGL 3D Canvas -->
+      <div id="three-mount" class="three-mount" aria-label="Monde 3D Isométrique Starlight Spirits"></div>
+      <!-- Transparent 2D Overlay Canvas for Style 3 Diegetic HUD (Portraits, Minimap, XP) -->
+      <canvas id="hud-canvas" width="960" height="540" class="hud-canvas"></canvas>
 
-      <!-- Floating Bottom-Right Console Action Buttons (matching Style 3 Mockup) -->
+      <!-- Floating Bottom-Right Console Action Buttons -->
       <div id="hud-bottom-right" class="hud-bottom-right hidden">
         <button id="btn-team" class="hud-pill-btn"><span class="key-dot">T</span> Équipe</button>
         <button id="btn-quests" class="hud-pill-btn"><span class="key-dot">Q</span> Quêtes</button>
@@ -36,24 +46,24 @@
         </div>
       </div>
 
-      <!-- TITLE SCREEN (with Style 3 Diorama Artwork Backdrop!) -->
+      <!-- TITLE SCREEN -->
       <div id="screen-title" class="overlay title-backdrop">
         <div class="rpg-card title-card">
-          <div class="badge-tag">RPG D'AVENTURE 2.5D ISOMÉTRIQUE • STYLE DIORAMA</div>
+          <div class="badge-tag">RPG 3D ISOMÉTRIQUE • THREE.JS WEBGL • DIORAMA</div>
           <h1 class="title-logo">
             <span class="grad-title">STARLIGHT SPIRITS</span>
             <span class="sub-logo">LES CHRONIQUES DU BORA-EXPRESS</span>
           </h1>
           <p class="title-desc">
-            Explore des quartiers nocturnes chaleureux en <strong>diorama 2.5D isométrique</strong> (Séoul &amp; Tokyo), synchronise des <strong>Esprits Musicaux lumineux</strong>, déclenche des <strong>Accords Duo</strong> en combat tactique et personnalise ton avatar !
+            Explore <strong>Seoul Park</strong> et <strong>Tokyo Néon</strong> en <strong>vraie 3D isométrique stylisée</strong> avec lumières dynamiques, ombres douces, métro aérien animé, <strong>Esprits lumineux 3D</strong>, combats RPG tactiques et personnalisation 3D de ton avatar !
           </p>
           <div class="ctrl-row">
-            <span class="ctrl-tag"><kbd>ZQSD</kbd>/<kbd>Flèches</kbd> ou <strong>Clic</strong> Marcher</span>
+            <span class="ctrl-tag"><kbd>ZQSD</kbd>/<kbd>Flèches</kbd> ou <strong>Clic sol</strong> Marcher</span>
             <span class="ctrl-tag"><kbd>E</kbd>/<kbd>Espace</kbd> Interagir</span>
-            <span class="ctrl-tag"><kbd>T</kbd> Équipe • <kbd>B</kbd> Boutique</span>
+            <span class="ctrl-tag"><kbd>T</kbd> Équipe • <kbd>B</kbd> Boutique 3D</span>
           </div>
           <div class="btn-row">
-            <button id="btn-new-game" class="btn-primary btn-lg">✦ Commencer l'aventure</button>
+            <button id="btn-new-game" class="btn-primary btn-lg">✦ Commencer l'aventure 3D</button>
             <button id="btn-continue" class="btn-secondary btn-lg hidden">↻ Continuer</button>
           </div>
         </div>
@@ -71,7 +81,6 @@
             </div>
           </div>
 
-          <!-- Visual Battle Arena with Illustrated Luminous Spirit Canvases -->
           <div class="battle-arena">
             <div class="combatant-box player-side">
               <div class="c-visual-wrap" id="b-player-wrap">
@@ -84,12 +93,11 @@
                   <span id="b-p-lvl" class="mono lvl-tag">Niv. 3</span>
                 </div>
                 <div class="hp-bar"><div id="b-p-hp-fill" class="hp-fill hp-green"></div></div>
-                <div class="hp-text mono" id="b-p-hp-text">34 / 34 PV</div>
+                <div class="hp-text mono" id="b-p-hp-text">40 / 40 PV</div>
                 <div class="xp-bar"><div id="b-p-xp-fill" class="xp-fill"></div></div>
               </div>
             </div>
 
-            <!-- Center FX / Rhythm Timing / Synchro Capture Widget -->
             <div class="battle-center-fx">
               <div id="b-duo-badge" class="duo-badge hidden">✦ ACCORD DUO +30% !</div>
               <div id="timing-widget" class="timing-widget hidden">
@@ -127,7 +135,7 @@
           </div>
 
           <div class="battle-footer">
-            <div id="b-log" class="b-log">Un Esprit Musical sauvage apparaît dans la nuit de Séoul !</div>
+            <div id="b-log" class="b-log">Un Esprit Musical sauvage apparaît !</div>
             <div id="b-moves" class="b-moves"></div>
             <div class="b-tools">
               <button id="btn-b-encore" class="tool-btn tool-gold" disabled>✦ ENCORE (0%)</button>
@@ -150,7 +158,7 @@
             </div>
             <button id="btn-close-team" class="hud-pill-btn">✕</button>
           </div>
-          <p class="card-sub">Clique sur un Esprit pour le placer en <strong>Leader</strong> (il te suit physiquement sur la carte !).</p>
+          <p class="card-sub">Clique sur un Esprit pour le placer en <strong>Leader</strong> (il te suit en 3D sur la carte !).</p>
           <div id="team-grid" class="team-grid"></div>
           <div class="section-sep">Spiritdex Découvert (<span id="dex-progress">1/8</span>)</div>
           <div id="dex-grid" class="dex-grid"></div>
@@ -176,8 +184,8 @@
         <div class="rpg-card wide-card">
           <div class="card-head">
             <div>
-              <div class="badge-tag tag-gold">BOUTIQUE COSMÉTIQUE &amp; AVATAR</div>
-              <h2 class="card-title">Tenues, Coiffures, Skins &amp; Objets</h2>
+              <div class="badge-tag tag-gold">BOUTIQUE COSMÉTIQUE &amp; AVATAR 3D</div>
+              <h2 class="card-title">Tenues 3D, Coiffures, Skins &amp; Objets</h2>
             </div>
             <div class="shop-right">
               <div class="stat-pill"><span>💎</span><strong id="shop-gems" class="mono">0</strong></div>
@@ -186,9 +194,9 @@
             </div>
           </div>
           <div id="shop-tabs" class="shop-tabs">
-            <button class="tab-btn active" data-cat="outfits">🧥 Tenues Avatar</button>
-            <button class="tab-btn" data-cat="hairs">💇 Coiffures</button>
-            <button class="tab-btn" data-cat="skins">✨ Skins d'Esprits</button>
+            <button class="tab-btn active" data-cat="outfits">🧥 Tenues 3D</button>
+            <button class="tab-btn" data-cat="hairs">💇 Coiffures 3D</button>
+            <button class="tab-btn" data-cat="skins">✨ Auras Esprits</button>
             <button class="tab-btn" data-cat="items">🎒 Objets RPG</button>
           </div>
           <div id="shop-grid" class="shop-grid"></div>
@@ -210,9 +218,9 @@
     </main>
   </div>
 
-  <script src="audio.js?v=5"></script>
-  <script src="rpg_data.js?v=5"></script>
-  <script src="art.js?v=5"></script>
-  <script src="game.js?v=5"></script>
+  <script src="audio.js?v=6"></script>
+  <script src="rpg_data.js?v=6"></script>
+  <script src="art.js?v=6"></script>
+  <script type="module" src="game.js?v=6"></script>
 </body>
 </html>
