@@ -3,39 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>STARLIGHT SPIRITS — RPG d'Aventure 2.5D Isométrique</title>
+  <title>STARLIGHT SPIRITS — RPG 2.5D Isométrique</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 </head>
 <body>
   <div id="rpg-root" class="rpg-root">
-    <!-- Top Compact RPG Header -->
-    <header class="rpg-topbar">
-      <div class="brand">
-        <span class="brand-star">✦</span>
-        <span class="brand-name">STARLIGHT SPIRITS</span>
-        <span id="hud-zone-badge" class="zone-pill">Séoul • Place Nocturne</span>
-      </div>
-
-      <div class="top-stats">
-        <div class="stat-pill" title="Gemmes Starlight"><span>💎</span><strong id="hud-gems" class="mono">0</strong></div>
-        <div class="stat-pill" title="Badges de Tournée"><span>🏅</span><strong id="hud-badges" class="mono">0/2</strong></div>
-        <div class="stat-pill" title="Esprits capturés"><span>🐋</span><strong id="hud-dex" class="mono">1/8</strong></div>
-      </div>
-
-      <div class="top-menu">
-        <button id="btn-team" class="nav-btn">🎵 Équipe</button>
-        <button id="btn-quests" class="nav-btn">📜 Quêtes</button>
-        <button id="btn-shop" class="nav-btn nav-gold">🛍️ Avatar &amp; Boutique</button>
-        <button id="btn-sound" class="nav-btn icon-btn" title="Son">🔊</button>
-      </div>
-    </header>
-
-    <!-- Main 16:9 2.5D Isometric Diorama Viewport -->
+    <!-- Full-Focus 16:9 2.5D Isometric Diorama Viewport -->
     <main class="viewport-wrap">
       <canvas id="iso-canvas" width="960" height="540" aria-label="Monde 2.5D Isométrique Starlight Spirits"></canvas>
+
+      <!-- Floating Bottom-Right Console Action Buttons (matching Style 3 Mockup) -->
+      <div id="hud-bottom-right" class="hud-bottom-right hidden">
+        <button id="btn-team" class="hud-pill-btn"><span class="key-dot">T</span> Équipe</button>
+        <button id="btn-quests" class="hud-pill-btn"><span class="key-dot">Q</span> Quêtes</button>
+        <button id="btn-shop" class="hud-pill-btn hud-pill-gold"><span class="key-dot">B</span> Boutique</button>
+        <button id="btn-sound" class="hud-pill-btn" title="Son">🔊</button>
+      </div>
 
       <!-- Floating Interaction Prompt -->
       <button id="interact-pill" class="interact-pill hidden">✦ Interagir [E]</button>
@@ -50,21 +36,21 @@
         </div>
       </div>
 
-      <!-- TITLE SCREEN -->
-      <div id="screen-title" class="overlay">
+      <!-- TITLE SCREEN (with Style 3 Diorama Artwork Backdrop!) -->
+      <div id="screen-title" class="overlay title-backdrop">
         <div class="rpg-card title-card">
-          <div class="badge-tag">RPG D'AVENTURE 2.5D ISOMÉTRIQUE • CAPTURE &amp; SYNERGIES</div>
+          <div class="badge-tag">RPG D'AVENTURE 2.5D ISOMÉTRIQUE • STYLE DIORAMA</div>
           <h1 class="title-logo">
             <span class="grad-title">STARLIGHT SPIRITS</span>
             <span class="sub-logo">LES CHRONIQUES DU BORA-EXPRESS</span>
           </h1>
           <p class="title-desc">
-            Explore des quartiers nocturnes en <strong>diorama 2.5D isométrique</strong> (Séoul &amp; Tokyo), lie-toi d'amitié avec des <strong>Esprits Musicaux visibles sur la carte</strong>, déclenche des <strong>Accords Duo</strong> en combat tactique et personnalise ton avatar !
+            Explore des quartiers nocturnes chaleureux en <strong>diorama 2.5D isométrique</strong> (Séoul &amp; Tokyo), synchronise des <strong>Esprits Musicaux lumineux</strong>, déclenche des <strong>Accords Duo</strong> en combat tactique et personnalise ton avatar !
           </p>
           <div class="ctrl-row">
             <span class="ctrl-tag"><kbd>ZQSD</kbd>/<kbd>Flèches</kbd> ou <strong>Clic</strong> Marcher</span>
-            <span class="ctrl-tag"><kbd>E</kbd>/<kbd>Espace</kbd> Parler / Interagir</span>
-            <span class="ctrl-tag"><strong>Sync 52 Hz</strong> Capturer des Esprits</span>
+            <span class="ctrl-tag"><kbd>E</kbd>/<kbd>Espace</kbd> Interagir</span>
+            <span class="ctrl-tag"><kbd>T</kbd> Équipe • <kbd>B</kbd> Boutique</span>
           </div>
           <div class="btn-row">
             <button id="btn-new-game" class="btn-primary btn-lg">✦ Commencer l'aventure</button>
@@ -85,11 +71,12 @@
             </div>
           </div>
 
-          <!-- Visual Battle Arena (Enemy vs Player + Spirit) -->
+          <!-- Visual Battle Arena with Illustrated Luminous Spirit Canvases -->
           <div class="battle-arena">
-            <!-- Player Side -->
             <div class="combatant-box player-side">
-              <div class="c-visual" id="b-player-visual"></div>
+              <div class="c-visual-wrap" id="b-player-wrap">
+                <canvas id="b-player-canvas" width="140" height="140"></canvas>
+              </div>
               <div class="c-hud">
                 <div class="c-name-row">
                   <strong id="b-p-name">Baleine 52 Hz</strong>
@@ -123,22 +110,22 @@
               </div>
             </div>
 
-            <!-- Enemy Side -->
             <div class="combatant-box enemy-side">
-              <div class="c-visual" id="b-enemy-visual"></div>
+              <div class="c-visual-wrap" id="b-enemy-wrap">
+                <canvas id="b-enemy-canvas" width="140" height="140"></canvas>
+              </div>
               <div class="c-hud">
                 <div class="c-name-row">
-                  <strong id="b-e-name">Renard Néon</strong>
-                  <span id="b-e-type" class="type-badge">Électro</span>
+                  <strong id="b-e-name">Chat Synthé</strong>
+                  <span id="b-e-type" class="type-badge">Pop</span>
                   <span id="b-e-lvl" class="mono lvl-tag">Niv. 3</span>
                 </div>
                 <div class="hp-bar"><div id="b-e-hp-fill" class="hp-fill hp-pink"></div></div>
-                <div class="hp-text mono" id="b-e-hp-text">30 / 30 PV</div>
+                <div class="hp-text mono" id="b-e-hp-text">37 / 37 PV</div>
               </div>
             </div>
           </div>
 
-          <!-- Battle Log & Action Menu -->
           <div class="battle-footer">
             <div id="b-log" class="b-log">Un Esprit Musical sauvage apparaît dans la nuit de Séoul !</div>
             <div id="b-moves" class="b-moves"></div>
@@ -146,7 +133,7 @@
               <button id="btn-b-encore" class="tool-btn tool-gold" disabled>✦ ENCORE (0%)</button>
               <button id="btn-b-synchro" class="tool-btn tool-cyan">🎵 SYNCHRO</button>
               <button id="btn-b-switch" class="tool-btn">🔄 RELAIS</button>
-              <button id="btn-b-potion" class="tool-btn">💖 SOIN (<span id="b-potions">2</span>)</button>
+              <button id="btn-b-potion" class="tool-btn">💖 SOIN (<span id="b-potions">3</span>)</button>
               <button id="btn-b-flee" class="tool-btn">🏃 FUIR</button>
             </div>
           </div>
@@ -161,7 +148,7 @@
               <div class="badge-tag">MON ÉQUIPE &amp; SPIRITDEX</div>
               <h2 class="card-title">Esprits Musicaux</h2>
             </div>
-            <button id="btn-close-team" class="nav-btn icon-btn">✕</button>
+            <button id="btn-close-team" class="hud-pill-btn">✕</button>
           </div>
           <p class="card-sub">Clique sur un Esprit pour le placer en <strong>Leader</strong> (il te suit physiquement sur la carte !).</p>
           <div id="team-grid" class="team-grid"></div>
@@ -178,7 +165,7 @@
               <div class="badge-tag tag-cyan">JOURNAL DE TOURNÉE</div>
               <h2 class="card-title">Quêtes &amp; Objectifs</h2>
             </div>
-            <button id="btn-close-quests" class="nav-btn icon-btn">✕</button>
+            <button id="btn-close-quests" class="hud-pill-btn">✕</button>
           </div>
           <div id="quests-list" class="quests-list"></div>
         </div>
@@ -194,8 +181,8 @@
             </div>
             <div class="shop-right">
               <div class="stat-pill"><span>💎</span><strong id="shop-gems" class="mono">0</strong></div>
-              <button id="btn-demo-gems" class="nav-btn">+500 💎 (Démo)</button>
-              <button id="btn-close-shop" class="nav-btn icon-btn">✕</button>
+              <button id="btn-demo-gems" class="hud-pill-btn">+500 💎 (Démo)</button>
+              <button id="btn-close-shop" class="hud-pill-btn">✕</button>
             </div>
           </div>
           <div id="shop-tabs" class="shop-tabs">
@@ -221,19 +208,11 @@
         <button id="btn-touch-act" class="act-circle">✦</button>
       </div>
     </main>
-
-    <!-- Bottom Legend -->
-    <footer class="rpg-footer">
-      <span><strong>ZQSD / Flèches / Clic</strong> Explorer la ville 2.5D</span>
-      <span>•</span>
-      <span><strong>E / Espace</strong> Parler aux PNJ, Soigner, Défier l'Arène ou Prendre le Train</span>
-      <span>•</span>
-      <span>Approche les <strong>Esprits sauvages</strong> dans le parc pour les synchroniser !</span>
-    </footer>
   </div>
 
-  <script src="audio.js?v=4"></script>
-  <script src="rpg_data.js?v=4"></script>
-  <script src="game.js?v=4"></script>
+  <script src="audio.js?v=5"></script>
+  <script src="rpg_data.js?v=5"></script>
+  <script src="art.js?v=5"></script>
+  <script src="game.js?v=5"></script>
 </body>
 </html>
