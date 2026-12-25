@@ -1,1398 +1,1390 @@
-// BORA-EXPRESS : STARLIGHT TOUR — 60fps Top-Down Roguelite Action-Musical Engine
+// STARLIGHT SPIRITS — 2.5D Isometric Diorama Engine & Turn-Based Pokémon-Like RPG
 
 (() => {
-  const SAVE_KEY = 'bora_starlight_roguelite_v1';
-  const canvas = document.getElementById('game-canvas');
+  const SAVE_KEY = 'starlight_spirits_iso_rpg_v1';
+  const canvas = document.getElementById('iso-canvas');
   const ctx = canvas.getContext('2d');
   const VW = canvas.width;  // 960
   const VH = canvas.height; // 540
-  const ARENA = { x1: 54, y1: 82, x2: 906, y2: 492 };
+
+  // Isometric Diorama Projection Constants
+  const TILE_W = 68;
+  const TILE_H = 34;
+  const ORIGIN_X = VW / 2;
+  const ORIGIN_Y = 126;
+
+  function toIso(gx, gy) {
+    return {
+      x: ORIGIN_X + (gx - gy) * (TILE_W / 2),
+      y: ORIGIN_Y + (gx + gy) * (TILE_H / 2)
+    };
+  }
+
+  function fromIso(sx, sy) {
+    const dx = sx - ORIGIN_X;
+    const dy = sy - ORIGIN_Y;
+    const gx = (dx / (TILE_W / 2) + dy / (TILE_H / 2)) / 2;
+    const gy = (dy / (TILE_H / 2) - dx / (TILE_W / 2)) / 2;
+    return { x: gx, y: gy };
+  }
 
   // DOM References
   const el = {
+    hudZoneBadge: document.getElementById('hud-zone-badge'),
     hudGems: document.getElementById('hud-gems'),
-    hudBest: document.getElementById('hud-best'),
+    hudBadges: document.getElementById('hud-badges'),
+    hudDex: document.getElementById('hud-dex'),
     shopGems: document.getElementById('shop-gems'),
-    workshopGems: document.getElementById('workshop-gems'),
-    btnOpenShop: document.getElementById('btn-open-shop'),
-    btnOpenWorkshop: document.getElementById('btn-open-workshop'),
-    btnTitleShop: document.getElementById('btn-title-shop'),
-    btnTitleWorkshop: document.getElementById('btn-title-workshop'),
-    btnEndShop: document.getElementById('btn-end-shop'),
-    btnEndWorkshop: document.getElementById('btn-end-workshop'),
-    btnCloseShop: document.getElementById('btn-close-shop'),
-    btnCloseWorkshop: document.getElementById('btn-close-workshop'),
-    btnDemoGems: document.getElementById('btn-demo-gems'),
-    btnAutoaim: document.getElementById('btn-autoaim'),
-    btnSound: document.getElementById('btn-sound'),
-    btnPause: document.getElementById('btn-pause'),
-    btnStartRun: document.getElementById('btn-start-run'),
-    btnResume: document.getElementById('btn-resume'),
-    btnQuitRun: document.getElementById('btn-quit-run'),
-    btnRetry: document.getElementById('btn-retry'),
+    interactPill: document.getElementById('interact-pill'),
+    dialogueOverlay: document.getElementById('dialogue-overlay'),
+    dlgPortrait: document.getElementById('dlg-portrait'),
+    dlgSpeaker: document.getElementById('dlg-speaker'),
+    dlgText: document.getElementById('dlg-text'),
+    dlgActions: document.getElementById('dlg-actions'),
     screenTitle: document.getElementById('screen-title'),
-    screenDraft: document.getElementById('screen-draft'),
+    screenBattle: document.getElementById('screen-battle'),
+    screenTeam: document.getElementById('screen-team'),
+    screenQuests: document.getElementById('screen-quests'),
     screenShop: document.getElementById('screen-shop'),
-    screenWorkshop: document.getElementById('screen-workshop'),
-    screenPause: document.getElementById('screen-pause'),
-    screenEnd: document.getElementById('screen-end'),
-    draftHeading: document.getElementById('draft-heading'),
-    draftSub: document.getElementById('draft-sub'),
-    draftCards: document.getElementById('draft-cards'),
+    btnNewGame: document.getElementById('btn-new-game'),
+    btnContinue: document.getElementById('btn-continue'),
+    btnTeam: document.getElementById('btn-team'),
+    btnQuests: document.getElementById('btn-quests'),
+    btnShop: document.getElementById('btn-shop'),
+    btnSound: document.getElementById('btn-sound'),
+    btnCloseTeam: document.getElementById('btn-close-team'),
+    btnCloseQuests: document.getElementById('btn-close-quests'),
+    btnCloseShop: document.getElementById('btn-close-shop'),
+    btnDemoGems: document.getElementById('btn-demo-gems'),
     shopTabs: document.getElementById('shop-tabs'),
     shopGrid: document.getElementById('shop-grid'),
-    workshopGrid: document.getElementById('workshop-grid'),
-    pauseBuild: document.getElementById('pause-build'),
-    endTag: document.getElementById('end-tag'),
-    endTitle: document.getElementById('end-title'),
-    endSub: document.getElementById('end-sub'),
-    endScore: document.getElementById('end-score'),
-    endGems: document.getElementById('end-gems'),
-    endRank: document.getElementById('end-rank'),
-    joyZone: document.getElementById('joy-zone'),
-    joyKnob: document.getElementById('joy-knob'),
-    tDash: document.getElementById('t-dash'),
-    tFever: document.getElementById('t-fever')
+    teamGrid: document.getElementById('team-grid'),
+    dexGrid: document.getElementById('dex-grid'),
+    dexProgress: document.getElementById('dex-progress'),
+    questsList: document.getElementById('quests-list'),
+    // Battle DOM
+    battleBanner: document.getElementById('battle-banner'),
+    bEncoreFill: document.getElementById('b-encore-fill'),
+    bEncorePct: document.getElementById('b-encore-pct'),
+    bPlayerVisual: document.getElementById('b-player-visual'),
+    bEnemyVisual: document.getElementById('b-enemy-visual'),
+    bPName: document.getElementById('b-p-name'),
+    bPType: document.getElementById('b-p-type'),
+    bPLvl: document.getElementById('b-p-lvl'),
+    bPHpFill: document.getElementById('b-p-hp-fill'),
+    bPHpText: document.getElementById('b-p-hp-text'),
+    bPXpFill: document.getElementById('b-p-xp-fill'),
+    bEName: document.getElementById('b-e-name'),
+    bEType: document.getElementById('b-e-type'),
+    bELvl: document.getElementById('b-e-lvl'),
+    bEHpFill: document.getElementById('b-e-hp-fill'),
+    bEHpText: document.getElementById('b-e-hp-text'),
+    bDuoBadge: document.getElementById('b-duo-badge'),
+    timingWidget: document.getElementById('timing-widget'),
+    twNeedle: document.getElementById('tw-needle'),
+    btnTimingHit: document.getElementById('btn-timing-hit'),
+    synchroWidget: document.getElementById('synchro-widget'),
+    syncMoving: document.getElementById('sync-moving'),
+    btnSyncTap: document.getElementById('btn-sync-tap'),
+    bLog: document.getElementById('b-log'),
+    bMoves: document.getElementById('b-moves'),
+    btnBEncore: document.getElementById('btn-b-encore'),
+    btnBSynchro: document.getElementById('btn-b-synchro'),
+    btnBSwitch: document.getElementById('btn-b-switch'),
+    btnBPotion: document.getElementById('btn-b-potion'),
+    bPotions: document.getElementById('b-potions'),
+    btnBFlee: document.getElementById('btn-b-flee'),
+    btnTouchAct: document.getElementById('btn-touch-act')
   };
 
-  // Persistent Player Profile (Cosmetics + Permanent Talents + Gems)
-  const defaultProfile = () => ({
-    gems: 120,
-    bestScore: 0,
-    owned: ['av_classic', 'wp_bomb', 'pet_none', 'tr_violet'],
-    equipped: { avatars: 'av_classic', weapons: 'wp_bomb', pets: 'pet_none', trails: 'tr_violet' },
-    talents: { hp: 0, dmg: 0, speed: 0, magnet: 0, greed: 0 }
+  // --- Spirit Factory ---
+  function makeSpirit(speciesId, lvl = 2) {
+    const sp = window.SPIRIT_SPECIES[speciesId];
+    const maxHp = sp.baseHp + lvl * 4;
+    return {
+      uid: `${speciesId}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      speciesId,
+      lvl,
+      xp: 0,
+      xpNext: lvl * 35,
+      hp: maxHp,
+      maxHp,
+      atk: sp.baseAtk + lvl * 2,
+      def: sp.baseDef + lvl
+    };
+  }
+
+  function spiritDisplay(s) {
+    const sp = window.SPIRIT_SPECIES[s.speciesId];
+    const evolved = s.lvl >= 5;
+    return {
+      name: evolved ? sp.evoName : sp.name,
+      icon: evolved ? sp.evoIcon : sp.icon,
+      type: sp.type,
+      color: sp.color,
+      moves: sp.moves
+    };
+  }
+
+  // --- Game State ---
+  const defaultState = () => ({
+    zoneId: 'seoul',
+    player: { x: 5, y: 8 },
+    gems: 150,
+    potions: 3,
+    syncBoosts: 1,
+    badges: [],
+    discoveredDex: ['whale'],
+    completedQuests: [],
+    team: [makeSpirit('whale', 3)],
+    owned: ['out_violet', 'hair_dark', 'skin_none'],
+    equipped: { outfits: 'out_violet', hairs: 'hair_dark', skins: 'skin_none' }
   });
 
-  let profile = defaultProfile();
-  function loadProfile() {
+  let state = defaultState();
+  function saveState() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+    refreshTopHUD();
+  }
+  function loadState() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        profile = {
-          ...defaultProfile(),
-          ...parsed,
-          equipped: { ...defaultProfile().equipped, ...(parsed.equipped || {}) },
-          talents: { ...defaultProfile().talents, ...(parsed.talents || {}) }
-        };
+        if (parsed && Array.isArray(parsed.team) && parsed.team.length > 0) return parsed;
       }
     } catch (_) {}
-  }
-  function saveProfile() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(profile)); } catch (_) {}
-    refreshCurrencyHUD();
-  }
-  function refreshCurrencyHUD() {
-    el.hudGems.textContent = String(profile.gems);
-    el.hudBest.textContent = String(profile.bestScore);
-    el.shopGems.textContent = String(profile.gems);
-    el.workshopGems.textContent = String(profile.gems);
+    return null;
   }
 
   function getEquipped(cat) {
-    const id = profile.equipped[cat];
-    return window.SHOP_ITEMS[cat].find((x) => x.id === id) || window.SHOP_ITEMS[cat][0];
+    const id = state.equipped[cat];
+    return window.RPG_SHOP[cat].find((x) => x.id === id) || window.RPG_SHOP[cat][0];
   }
 
-  // Runtime State
-  let mode = 'title'; // 'title' | 'playing' | 'draft' | 'paused' | 'end'
-  let autoAim = true;
-  let chapterIdx = 0;
-  let waveIdx = 0; // 0..waves.length-1, then boss!
-  let bossPhase = false;
-  let chapter = window.CHAPTERS[0];
+  function refreshTopHUD() {
+    const z = window.ZONES[state.zoneId];
+    el.hudZoneBadge.textContent = z.name;
+    el.hudGems.textContent = String(state.gems);
+    el.shopGems.textContent = String(state.gems);
+    el.hudBadges.textContent = `${state.badges.length}/2`;
+    el.hudDex.textContent = `${state.discoveredDex.length}/8`;
+  }
+
+  // --- World Exploration State ---
+  let mode = 'title'; // 'title' | 'explore' | 'dialogue' | 'battle' | 'modal'
+  let zone = window.ZONES.seoul;
+  let wildEntities = [];
+  let companionPos = { x: 5, y: 8.7 };
+  let walkTarget = null;
+  let nearbyAction = null;
   let tick = 0;
-  let shake = 0;
-  let slowMo = 0;
-  let runScore = 0;
-  let runGems = 0;
-  let combo = 0;
-  let comboTimer = 0;
-  let bannerText = '';
-  let bannerTimer = 0;
-  let feverGauge = 0; // 0..100
-  let feverTimer = 0;
-  let meteorTimer = 0;
-
-  // Run Build (Accumulated Roguelite Cards)
-  let build = {};
-
-  // Entities
-  const player = {
-    x: 480, y: 290, r: 15,
-    vx: 0, vy: 0,
-    aimAngle: 0,
-    hp: 5, maxHp: 5,
-    invuln: 0,
-    dashTimer: 0,
-    dashCooldown: 0,
-    dashVx: 0, dashVy: 0,
-    fireCooldown: 0,
-    orbitAngle: 0
-  };
-  const pet = { x: 440, y: 290 };
-
-  let enemies = [];
-  let bullets = [];
-  let enemyBullets = [];
-  let gems = [];
-  let particles = [];
-  let lightnings = [];
-  let popups = [];
-  let shockwaves = [];
-  let boss = null;
-
-  // Inputs
   const keys = {};
-  const mouse = { x: 480, y: 270, down: false };
-  const joy = { active: false, dx: 0, dy: 0 };
 
-  // Background stars
-  const bgStars = Array.from({ length: 70 }, () => ({
+  // Ambient drifting petals / rain
+  const weatherParticles = Array.from({ length: 42 }, () => ({
     x: Math.random() * VW,
     y: Math.random() * VH,
-    r: 0.7 + Math.random() * 1.5,
-    spd: 1.5 + Math.random() * 2.5
+    vx: -0.6 - Math.random() * 0.6,
+    vy: 0.7 + Math.random() * 0.9,
+    r: 2 + Math.random() * 2.5
   }));
 
-  // --- Helpers ---
-  function spawnParticles(x, y, color, count = 10, spd = 3.2) {
-    for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2;
-      const s = 0.6 + Math.random() * spd;
-      particles.push({
-        x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s,
-        r: 2 + Math.random() * 2.8, color,
-        life: 18 + Math.random() * 16, maxLife: 34
-      });
-    }
+  function enterZone(zoneId, customSpawn = null) {
+    state.zoneId = zoneId;
+    zone = window.ZONES[zoneId];
+    const sp = customSpawn || zone.spawn;
+    state.player.x = sp.x;
+    state.player.y = sp.y;
+    companionPos.x = sp.x;
+    companionPos.y = sp.y + 0.65;
+    walkTarget = null;
+
+    wildEntities = zone.wildSpawns.map((w, i) => ({
+      id: `wild_${zoneId}_${i}`,
+      species: w.species,
+      lvl: w.lvl,
+      homeX: w.x,
+      homeY: w.y,
+      x: w.x,
+      y: w.y,
+      phase: i * 1.7,
+      respawn: 0
+    }));
+
+    if (zoneId === 'tokyo') checkQuest('q_tokyo_trip');
+    saveState();
+    window.rpgAudio.startMusic('town');
   }
 
-  function addPopup(x, y, text, color = '#fde68a', size = 14) {
-    popups.push({ x, y, text, color, size, life: 36 });
-  }
-
-  function showBanner(text, dur = 115) {
-    bannerText = text;
-    bannerTimer = dur;
-  }
-
-  function clampToArena(ent, pad = 16) {
-    ent.x = Math.max(ARENA.x1 + pad, Math.min(ARENA.x2 - pad, ent.x));
-    ent.y = Math.max(ARENA.y1 + pad, Math.min(ARENA.y2 - pad, ent.y));
-    // Push out of chapter pillars
-    for (const p of chapter.pillars) {
-      const cx = Math.max(p.x, Math.min(ent.x, p.x + p.w));
-      const cy = Math.max(p.y, Math.min(ent.y, p.y + p.h));
-      const dx = ent.x - cx;
-      const dy = ent.y - cy;
-      const d = Math.hypot(dx, dy);
-      if (d < pad) {
-        if (d === 0) ent.y = p.y - pad;
-        else {
-          ent.x = cx + (dx / d) * pad;
-          ent.y = cy + (dy / d) * pad;
-        }
+  function isBlocked(gx, gy) {
+    if (gx < 0.4 || gy < 0.4 || gx > zone.size - 0.6 || gy > zone.size - 0.6) return true;
+    for (const b of zone.buildings) {
+      if (gx > b.x - 0.35 && gx < b.x + b.w - 0.15 && gy > b.y - 0.35 && gy < b.y + b.h - 0.15) {
+        return true;
       }
     }
+    for (const p of zone.props) {
+      if (Math.hypot(gx - p.x, gy - p.y) < 0.55) return true;
+    }
+    return false;
   }
 
-  function pointHitsPillar(x, y) {
-    return chapter.pillars.some((p) => x >= p.x && x <= p.x + p.w && y >= p.y && y <= p.y + p.h);
-  }
+  function findNearbyInteraction() {
+    const px = state.player.x;
+    const py = state.player.y;
 
-  // --- Run Lifecycle ---
-  function startRun() {
-    window.boraAudio.init();
-    hideAllOverlays();
-    mode = 'playing';
-    chapterIdx = 0;
-    waveIdx = 0;
-    bossPhase = false;
-    runScore = 0;
-    runGems = 0;
-    combo = 0;
-    comboTimer = 0;
-    feverGauge = 0;
-    feverTimer = 0;
-    build = {
-      multishot: 0, orbit: 0, lightning: 0, bassdrop: 0,
-      echo: 0, meteors: 0, tempo: 0, crit: 0, fever: 0, heal: 0
-    };
-
-    player.maxHp = 5 + profile.talents.hp;
-    player.hp = player.maxHp;
-    player.x = 480;
-    player.y = 290;
-    player.invuln = 30;
-    player.dashCooldown = 0;
-    player.dashTimer = 0;
-    pet.x = 440;
-    pet.y = 290;
-
-    loadChapter(0);
-  }
-
-  function loadChapter(idx) {
-    chapterIdx = idx;
-    chapter = window.CHAPTERS[idx];
-    waveIdx = 0;
-    bossPhase = false;
-    enemies = [];
-    bullets = [];
-    enemyBullets = [];
-    gems = [];
-    lightnings = [];
-    shockwaves = [];
-    boss = null;
-    player.x = 480;
-    player.y = 300;
-    clampToArena(player, player.r);
-
-    window.boraAudio.startMusic('normal');
-    spawnWave();
-    showBanner(`WAGON ${idx + 1} — ${chapter.city.toUpperCase()}`, 130);
-  }
-
-  function spawnWave() {
-    const wDef = chapter.waves[waveIdx];
-    const scale = 1 + chapterIdx * 0.25;
-    for (let i = 0; i < wDef.count; i++) {
-      const type = wDef.types[i % wDef.types.length];
-      // Spawn along arena edges away from player
-      let sx = 0, sy = 0;
-      for (let tries = 0; tries < 10; tries++) {
-        const edge = Math.floor(Math.random() * 4);
-        if (edge === 0) { sx = ARENA.x1 + 30 + Math.random() * (ARENA.x2 - ARENA.x1 - 60); sy = ARENA.y1 + 26; }
-        else if (edge === 1) { sx = ARENA.x1 + 30 + Math.random() * (ARENA.x2 - ARENA.x1 - 60); sy = ARENA.y2 - 26; }
-        else if (edge === 2) { sx = ARENA.x1 + 26; sy = ARENA.y1 + 30 + Math.random() * (ARENA.y2 - ARENA.y1 - 60); }
-        else { sx = ARENA.x2 - 26; sy = ARENA.y1 + 30 + Math.random() * (ARENA.y2 - ARENA.y1 - 60); }
-        if (Math.hypot(sx - player.x, sy - player.y) > 150) break;
+    // 1. Wild Spirits
+    for (const w of wildEntities) {
+      if (w.respawn > 0) continue;
+      if (Math.hypot(px - w.x, py - w.y) < 1.15) {
+        const sp = window.SPIRIT_SPECIES[w.species];
+        return { label: `🎵 Rencontrer ${sp.name} (Niv.${w.lvl}) [E]`, run: () => startWildBattle(w) };
       }
+    }
+    // 2. NPCs
+    for (const npc of zone.npcs) {
+      if (Math.hypot(px - npc.x, py - npc.y) < 1.25) {
+        return { label: `💬 Parler à ${npc.name.split(' ')[0]} [E]`, run: () => showDialogue(npc.icon, npc.name, npc.text) };
+      }
+    }
+    // 3. Buildings / Heal Pillars
+    for (const b of zone.buildings) {
+      const cx = b.x + b.w / 2 - 0.5;
+      const cy = b.y + b.h / 2 - 0.5;
+      if (Math.hypot(px - cx, py - cy) < Math.max(b.w, b.h) * 0.85 + 0.7) {
+        return { label: `${b.label} [E]`, run: () => triggerBuildingAction(b.interact) };
+      }
+    }
+    for (const p of zone.props) {
+      if (p.interact && Math.hypot(px - p.x, py - p.y) < 1.2) {
+        return { label: '💚 Borne de Soin Starlight [E]', run: () => triggerBuildingAction(p.interact) };
+      }
+    }
+    return null;
+  }
 
-      const baseHp = type === 'tank' ? 7 : type === 'shooter' ? 3 : type === 'charger' ? 4 : 2;
-      const spd = type === 'charger' ? 2.45 : type === 'tank' ? 1.15 : type === 'shooter' ? 1.4 : 1.85;
-      enemies.push({
-        x: sx, y: sy,
-        r: type === 'tank' ? 21 : 14,
-        type,
-        hp: Math.round(baseHp * scale),
-        maxHp: Math.round(baseHp * scale),
-        speed: spd,
-        shootTimer: 55 + Math.floor(Math.random() * 60),
-        hurtFlash: 0
-      });
+  function triggerBuildingAction(act) {
+    if (act === 'heal') {
+      state.team.forEach((s) => (s.hp = s.maxHp));
+      window.rpgAudio.playHeal();
+      saveState();
+      showDialogue('☕', 'CAFÉ / BORNE STARLIGHT', 'Toute ton équipe d’Esprits Musicaux a récupéré 100% de ses PV dans une douce mélodie !');
+    } else if (act === 'shop') {
+      openShop();
+    } else if (act === 'train_tokyo') {
+      if (!state.badges.includes('Badge de Séoul')) {
+        showDialogue('🚆', 'QUAI BORA-EXPRESS', "« Le train pour Tokyo part dès que tu obtiens le Badge de Séoul ! Va défier SORA à l'Arène de Séoul (en haut à droite). »");
+      } else {
+        showDialogue('🚆', 'QUAI BORA-EXPRESS', 'Le Bora-Express est prêt à partir pour Tokyo ! Embarquer maintenant ?', [
+          { label: '🚆 Partir à Tokyo', primary: true, onClick: () => { closeDialogue(); enterZone('tokyo'); } },
+          { label: 'Rester à Séoul', onClick: closeDialogue }
+        ]);
+      }
+    } else if (act === 'train_seoul') {
+      showDialogue('🚆', 'QUAI BORA-EXPRESS', 'Prendre le train de nuit pour retourner à Séoul ?', [
+        { label: '🚆 Retourner à Séoul', primary: true, onClick: () => { closeDialogue(); enterZone('seoul'); } },
+        { label: 'Rester à Tokyo', onClick: closeDialogue }
+      ]);
+    } else if (act === 'arena_seoul' || act === 'arena_tokyo') {
+      const champ = zone.champion;
+      const alreadyWon = state.badges.includes(champ.badge);
+      showDialogue(
+        '🏟️',
+        champ.name,
+        alreadyWon
+          ? `« Tu as déjà remporté le ${champ.badge} ! Veux-tu tenter le Mode Rappel (Difficile) pour gagner +120 💎 ? »`
+          : champ.intro,
+        [
+          { label: alreadyWon ? '🔥 Mode Rappel (+120 💎)' : '⚔️ Défier le Champion !', primary: true, onClick: () => { closeDialogue(); startChampionBattle(champ, alreadyWon); } },
+          { label: 'Plus tard', onClick: closeDialogue }
+        ]
+      );
     }
   }
 
-  function spawnBoss() {
-    bossPhase = true;
-    const b = chapter.boss;
-    boss = {
-      x: 480, y: 155, r: 36,
-      name: b.name,
-      hp: b.hp, maxHp: b.hp,
-      speed: b.speed,
-      color: b.color,
-      pattern: b.pattern,
-      timer: 50,
-      angle: 0,
-      hurtFlash: 0
-    };
-    window.boraAudio.playBossWarn();
-    window.boraAudio.startMusic('boss');
-    showBanner(`⚠ BOSS : ${b.name} ⚠`, 140);
-    shake = 10;
+  // --- Dialogue Box ---
+  function showDialogue(portrait, speaker, text, buttons = null) {
+    mode = 'dialogue';
+    walkTarget = null;
+    el.interactPill.classList.add('hidden');
+    el.dlgPortrait.textContent = portrait;
+    el.dlgSpeaker.textContent = speaker;
+    el.dlgText.textContent = text;
+    el.dlgActions.innerHTML = '';
+
+    const list = buttons || [{ label: 'Continuer [E]', primary: true, onClick: closeDialogue }];
+    list.forEach((b) => {
+      const btn = document.createElement('button');
+      btn.className = b.primary ? 'btn-primary btn-sm' : 'btn-secondary btn-sm';
+      btn.textContent = b.label;
+      btn.addEventListener('click', () => {
+        window.rpgAudio.playClick();
+        b.onClick();
+      });
+      el.dlgActions.appendChild(btn);
+    });
+    el.dialogueOverlay.classList.remove('hidden');
   }
 
-  function openSkillDraft() {
-    mode = 'draft';
-    const pool = [...window.SKILL_CARDS].sort(() => Math.random() - 0.5).slice(0, 3);
-    el.draftHeading.textContent = bossPhase
-      ? `${chapter.city} Vaincu ! Choisis ton Pouvoir`
-      : `Vague ${waveIdx + 1} Terminée — Amélioration`;
-    el.draftSub.textContent = bossPhase && chapterIdx < window.CHAPTERS.length - 1
-      ? `En route vers ${window.CHAPTERS[chapterIdx + 1].city} !`
-      : 'Combine tes cartes pour créer des synergies puissantes :';
+  function closeDialogue() {
+    el.dialogueOverlay.classList.add('hidden');
+    mode = 'explore';
+  }
 
-    el.draftCards.innerHTML = pool
-      .map(
-        (c) => `
-      <button class="skill-card rarity-${c.rarity}" data-card="${c.id}">
-        <span class="sc-rarity">${c.rarity.toUpperCase()}</span>
-        <span class="sc-icon">${c.icon}</span>
-        <span class="sc-name">${c.name}</span>
-        <span class="sc-desc">${c.desc}</span>
-      </button>
-    `
-      )
+  // --- Quests ---
+  function checkQuest(qId) {
+    if (state.completedQuests.includes(qId)) return;
+    const q = window.QUESTS.find((x) => x.id === qId);
+    if (!q) return;
+    state.completedQuests.push(qId);
+    state.gems += q.reward;
+    window.rpgAudio.playLevelUp();
+    saveState();
+  }
+
+  // =========================================================================
+  // TURN-BASED RPG BATTLE ENGINE (Duo Accord + Timing Bonus + Encore + Synchro)
+  // =========================================================================
+  let battle = null;
+  let timingAnim = null;
+  let syncAnim = null;
+
+  function startWildBattle(wildEnt) {
+    const enemy = makeSpirit(wildEnt.species, wildEnt.lvl);
+    battle = {
+      isChampion: false,
+      hardMode: false,
+      wildEnt,
+      champ: null,
+      enemyTeam: [enemy],
+      enemyIdx: 0,
+      activeIdx: Math.max(0, state.team.findIndex((s) => s.hp > 0)),
+      encore: 0,
+      lastMoveType: null,
+      busy: false
+    };
+    if (battle.activeIdx < 0) {
+      state.team.forEach((s) => (s.hp = s.maxHp));
+      battle.activeIdx = 0;
+    }
+    openBattleUI(`RENCONTRE SAUVAGE • ${zone.name.toUpperCase()}`);
+  }
+
+  function startChampionBattle(champ, hardMode) {
+    const bonusLvl = hardMode ? 2 : 0;
+    battle = {
+      isChampion: true,
+      hardMode,
+      wildEnt: null,
+      champ,
+      enemyTeam: champ.team.map((t) => makeSpirit(t.species, t.lvl + bonusLvl)),
+      enemyIdx: 0,
+      activeIdx: Math.max(0, state.team.findIndex((s) => s.hp > 0)),
+      encore: 0,
+      lastMoveType: null,
+      busy: false
+    };
+    if (battle.activeIdx < 0) {
+      state.team.forEach((s) => (s.hp = s.maxHp));
+      battle.activeIdx = 0;
+    }
+    openBattleUI(`ARÈNE • ${champ.name.toUpperCase()}`);
+  }
+
+  function openBattleUI(banner) {
+    mode = 'battle';
+    walkTarget = null;
+    el.interactPill.classList.add('hidden');
+    el.battleBanner.textContent = banner;
+    el.screenBattle.classList.remove('hidden');
+    window.rpgAudio.startMusic('battle');
+    renderBattleState(`Un duel musical commence ! Choisis une attaque ou synchronise l'Esprit.`);
+  }
+
+  function renderBattleState(logText) {
+    if (!battle) return;
+    const p = state.team[battle.activeIdx];
+    const e = battle.enemyTeam[battle.enemyIdx];
+    const pd = spiritDisplay(p);
+    const ed = spiritDisplay(e);
+    const skin = getEquipped('skins');
+
+    el.bPlayerVisual.textContent = pd.icon;
+    el.bPlayerVisual.style.borderColor = skin.aura || pd.color;
+    el.bPlayerVisual.style.boxShadow = `0 0 28px ${skin.aura || pd.color}`;
+    el.bPName.textContent = pd.name;
+    el.bPType.textContent = pd.type;
+    el.bPLvl.textContent = `Niv. ${p.lvl}`;
+    el.bPHpFill.style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
+    el.bPHpText.textContent = `${p.hp} / ${p.maxHp} PV`;
+    el.bPXpFill.style.width = `${Math.min(100, (p.xp / p.xpNext) * 100)}%`;
+
+    el.bEnemyVisual.textContent = ed.icon;
+    el.bEnemyVisual.style.borderColor = ed.color;
+    el.bEName.textContent = ed.name;
+    el.bEType.textContent = ed.type;
+    el.bELvl.textContent = `Niv. ${e.lvl}`;
+    el.bEHpFill.style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
+    el.bEHpText.textContent = `${e.hp} / ${e.maxHp} PV`;
+
+    el.bEncoreFill.style.width = `${battle.encore}%`;
+    el.bEncorePct.textContent = `${battle.encore}%`;
+    el.btnBEncore.disabled = battle.busy || battle.encore < 100;
+    el.btnBEncore.textContent = battle.encore >= 100 ? '✦ LANCER ENCORE !' : `✦ ENCORE (${battle.encore}%)`;
+    el.btnBSynchro.disabled = battle.busy || battle.isChampion;
+    el.btnBFlee.disabled = battle.busy || battle.isChampion;
+    el.bPotions.textContent = String(state.potions);
+    el.btnBPotion.disabled = battle.busy || state.potions <= 0;
+    el.btnBSwitch.disabled = battle.busy || state.team.length <= 1;
+
+    if (logText) el.bLog.textContent = logText;
+
+    // Render 3 Moves
+    el.bMoves.innerHTML = pd.moves
+      .map((m, idx) => {
+        const mult = m.power ? window.getTypeMult(m.type, ed.type) : 1;
+        const effTag = mult > 1 ? ' • SUPER EFFICACE!' : mult < 1 ? ' • Peu efficace' : '';
+        const duoTag = battle.lastMoveType && battle.lastMoveType !== m.type && m.power ? ' • ✦ DUO' : '';
+        return `
+          <button class="move-btn" data-move="${idx}" ${battle.busy ? 'disabled' : ''}>
+            <span class="move-name">${m.name}</span>
+            <span class="move-meta">${m.type}${effTag}${duoTag}</span>
+          </button>
+        `;
+      })
       .join('');
 
-    el.draftCards.querySelectorAll('.skill-card').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.card;
-        build[id] = (build[id] || 0) + 1;
-        if (id === 'heal') {
-          player.maxHp += 1;
-          player.hp = Math.min(player.maxHp, player.hp + 2);
-        }
-        window.boraAudio.playCardPick();
-        el.screenDraft.classList.add('hidden');
-        mode = 'playing';
-
-        if (bossPhase) {
-          if (chapterIdx + 1 < window.CHAPTERS.length) {
-            loadChapter(chapterIdx + 1);
-          } else {
-            endRun(true);
-          }
-        } else {
-          waveIdx++;
-          if (waveIdx < chapter.waves.length) {
-            spawnWave();
-            showBanner(`VAGUE ${waveIdx + 1} — PRÉPARE-TOI !`, 90);
-          } else {
-            spawnBoss();
-          }
-        }
-      });
+    el.bMoves.querySelectorAll('.move-btn').forEach((btn) => {
+      btn.addEventListener('click', () => runPlayerMove(Number(btn.dataset.move)));
     });
-
-    el.screenDraft.classList.remove('hidden');
   }
 
-  function endRun(victory) {
-    mode = 'end';
-    window.boraAudio.stopMusic();
-    if (victory) window.boraAudio.playVictory();
-    else window.boraAudio.playHurt();
+  function runPlayerMove(moveIdx) {
+    if (!battle || battle.busy) return;
+    battle.busy = true;
+    const p = state.team[battle.activeIdx];
+    const pd = spiritDisplay(p);
+    const move = pd.moves[moveIdx];
 
-    const bonusMult = 1 + profile.talents.greed * 0.2;
-    const earned = Math.round((runGems + (victory ? 160 : 25) + chapterIdx * 35) * bonusMult);
-    profile.gems += earned;
-    if (runScore > profile.bestScore) profile.bestScore = runScore;
-    saveProfile();
-
-    el.endTag.textContent = victory ? '✦ TOURNÉE MONDIALE SAUVÉE ✦' : 'FIN DE RUN';
-    el.endTitle.textContent = victory ? 'STADE MIKROKOSMOS ILLUMINÉ !' : `Vaincu à ${chapter.city}`;
-    el.endSub.textContent = victory
-      ? 'Tu as vaincu les 5 Boss et offert un final légendaire ! Dépense tes gemmes dans la boutique ou l’atelier.'
-      : 'Garde tes gemmes Starlight pour débloquer des avatars et renforcer tes talents permanents !';
-    el.endScore.textContent = String(runScore);
-    el.endGems.textContent = `+${earned} 💎`;
-    el.endRank.textContent = victory ? 'S+' : runScore >= 4000 ? 'A' : runScore >= 1800 ? 'B' : 'C';
-    el.screenEnd.classList.remove('hidden');
-  }
-
-  // --- Combat Actions ---
-  function triggerDash() {
-    if (mode !== 'playing' || player.dashCooldown > 0) return;
-    let dx = 0, dy = 0;
-    if (keys['arrowleft'] || keys['q'] || keys['a']) dx -= 1;
-    if (keys['arrowright'] || keys['d']) dx += 1;
-    if (keys['arrowup'] || keys['z'] || keys['w']) dy -= 1;
-    if (keys['arrowdown'] || keys['s']) dy += 1;
-    if (joy.active) { dx = joy.dx; dy = joy.dy; }
-    if (dx === 0 && dy === 0) {
-      dx = Math.cos(player.aimAngle);
-      dy = Math.sin(player.aimAngle);
-    }
-    const len = Math.hypot(dx, dy) || 1;
-    player.dashVx = (dx / len) * 11.5;
-    player.dashVy = (dy / len) * 11.5;
-    player.dashTimer = 11;
-    player.invuln = Math.max(player.invuln, 15);
-    player.dashCooldown = Math.max(20, 42 - profile.talents.speed * 4);
-    window.boraAudio.playDash();
-
-    // Perfect Dodge check (near enemy bullet!)
-    const dodged = enemyBullets.some((b) => Math.hypot(b.x - player.x, b.y - player.y) < 48);
-    if (dodged) {
-      slowMo = 16;
-      feverGauge = Math.min(100, feverGauge + 22);
-      runScore += 200;
-      window.boraAudio.playPerfectDodge();
-      addPopup(player.x, player.y - 24, 'ESQUIVE PARFAITE!', '#38bdf8', 15);
+    if (move.heal) {
+      p.hp = Math.min(p.maxHp, p.hp + move.heal);
+      battle.encore = Math.min(100, battle.encore + 20);
+      window.rpgAudio.playHeal();
+      renderBattleState(`${pd.name} chante ${move.name} et récupère +${move.heal} PV !`);
+      setTimeout(enemyTurn, 800);
+      return;
     }
 
-    // Bass Drop synergy
-    if (build.bassdrop > 0) {
-      const rad = 85 + build.bassdrop * 22;
-      const dmg = (2 + build.bassdrop) * (1 + profile.talents.dmg * 0.15);
-      shockwaves.push({ x: player.x, y: player.y, r: 10, maxR: rad, color: '#c084fc', life: 16 });
-      enemies.forEach((e) => {
-        if (Math.hypot(e.x - player.x, e.y - player.y) < rad + e.r) damageEnemy(e, dmg);
-      });
-      if (boss && Math.hypot(boss.x - player.x, boss.y - player.y) < rad + boss.r) damageBoss(dmg);
-    }
+    // Optional Paper-Mario Rhythm Timing Bonus!
+    startTimingChallenge((critBonus) => {
+      executeAttack(move, critBonus);
+    });
   }
 
-  function triggerFever() {
-    if (mode !== 'playing' || feverGauge < 100 || feverTimer > 0) return;
-    feverGauge = 0;
-    feverTimer = 420 + (build.fever || 0) * 120; // 7s+
-    shake = 10;
-    window.boraAudio.playFever();
-    window.boraAudio.startMusic('fever');
-    showBanner('✦ ENCORE FEVER ACTIVÉ ! x2 SCORE ✦', 100);
-    spawnParticles(player.x, player.y, '#fbbf24', 28, 5.5);
-  }
+  function startTimingChallenge(onDone) {
+    el.timingWidget.classList.remove('hidden');
+    let pos = 0;
+    let finished = false;
 
-  function firePlayerShot() {
-    const wp = getEquipped('weapons');
-    const inFever = feverTimer > 0;
-    const count = 1 + (build.multishot || 0) + (inFever ? 1 : 0);
-    const spread = 0.16;
-    const baseDmg = (1 + profile.talents.dmg * 0.15) * (inFever ? 1.5 : 1);
+    const finish = (pressed) => {
+      if (finished) return;
+      finished = true;
+      cancelAnimationFrame(timingAnim);
+      el.timingWidget.classList.add('hidden');
+      const inSweet = pressed && pos >= 38 && pos <= 62;
+      onDone(inSweet ? 1.25 : 1.0);
+    };
 
-    for (let i = 0; i < count; i++) {
-      const off = (i - (count - 1) / 2) * spread;
-      const ang = player.aimAngle + off;
-      const isCrit = Math.random() < (build.crit || 0) * 0.3;
-      bullets.push({
-        x: player.x + Math.cos(ang) * 16,
-        y: player.y + Math.sin(ang) * 16,
-        vx: Math.cos(ang) * 10.5,
-        vy: Math.sin(ang) * 10.5,
-        r: isCrit ? 7.5 : 5.5,
-        dmg: baseDmg * (isCrit ? 2 : 1),
-        crit: isCrit,
-        pierce: build.echo || 0,
-        color: inFever ? '#fbbf24' : wp.color,
-        core: wp.core,
-        shape: wp.shape,
-        life: 62
-      });
-    }
-    window.boraAudio.playShoot();
-  }
-
-  function damageEnemy(e, dmg, isCrit = false) {
-    e.hp -= dmg;
-    e.hurtFlash = 8;
-    addPopup(e.x, e.y - 14, isCrit ? `${Math.round(dmg * 10)}!` : `${Math.round(dmg * 10)}`, isCrit ? '#fbbf24' : '#f8fafc', isCrit ? 15 : 12);
-
-    // Chain Lightning synergy
-    if (build.lightning > 0 && Math.random() < 0.48) {
-      const other = enemies.find((o) => o !== e && o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 165);
-      if (other) {
-        other.hp -= dmg * 0.7;
-        other.hurtFlash = 8;
-        lightnings.push({ x1: e.x, y1: e.y, x2: other.x, y2: other.y, life: 10 });
-        window.boraAudio.playLightning();
+    const onHit = () => finish(true);
+    el.btnTimingHit.onclick = onHit;
+    const onKey = (ev) => {
+      if (ev.code === 'Space') {
+        ev.preventDefault();
+        window.removeEventListener('keydown', onKey);
+        finish(true);
       }
+    };
+    window.addEventListener('keydown', onKey);
+
+    const step = () => {
+      pos += 2.3;
+      el.twNeedle.style.left = `${Math.min(96, pos)}%`;
+      if (pos >= 100) {
+        window.removeEventListener('keydown', onKey);
+        finish(false);
+        return;
+      }
+      timingAnim = requestAnimationFrame(step);
+    };
+    timingAnim = requestAnimationFrame(step);
+  }
+
+  function executeAttack(move, critBonus) {
+    const p = state.team[battle.activeIdx];
+    const e = battle.enemyTeam[battle.enemyIdx];
+    const pd = spiritDisplay(p);
+    const ed = spiritDisplay(e);
+
+    const typeMult = window.getTypeMult(move.type, ed.type);
+    const isDuo = battle.lastMoveType && battle.lastMoveType !== move.type;
+    battle.lastMoveType = move.type;
+    const duoMult = isDuo ? 1.3 : 1.0;
+
+    if (isDuo) {
+      el.bDuoBadge.classList.remove('hidden');
+      setTimeout(() => el.bDuoBadge.classList.add('hidden'), 1100);
     }
+
+    const dmg = Math.max(4, Math.round((move.power + p.atk * 0.65 - e.def * 0.35) * typeMult * duoMult * critBonus));
+    e.hp = Math.max(0, e.hp - dmg);
+    battle.encore = Math.min(100, battle.encore + (critBonus > 1 ? 30 : 22));
+
+    el.bEnemyVisual.classList.add('shake');
+    setTimeout(() => el.bEnemyVisual.classList.remove('shake'), 280);
+    if (critBonus > 1 || typeMult > 1) window.rpgAudio.playCrit();
+    else window.rpgAudio.playHit();
+
+    const extras = [];
+    if (critBonus > 1) extras.push('PARFAIT +25%!');
+    if (isDuo) extras.push('ACCORD DUO!');
+    if (typeMult > 1) extras.push('SUPER EFFICACE!');
+
+    renderBattleState(`${pd.name} lance ${move.name} (${dmg} dégâts) ${extras.join(' ')}`);
 
     if (e.hp <= 0) {
-      combo++;
-      comboTimer = 150;
-      const mult = (feverTimer > 0 ? 2 : 1) * Math.min(3, 1 + Math.floor(combo / 5));
-      runScore += 100 * mult;
-      feverGauge = Math.min(100, feverGauge + (7 + (build.fever || 0) * 3));
-      window.boraAudio.playKill();
-      spawnParticles(e.x, e.y, chapter.accent, 14, 3.8);
-      // Drop Starlight Gem
-      gems.push({ x: e.x, y: e.y, val: e.type === 'tank' ? 12 : 5 });
+      setTimeout(handleEnemyDefeated, 800);
     } else {
-      window.boraAudio.playHit();
+      setTimeout(enemyTurn, 850);
     }
   }
 
-  function damageBoss(dmg, isCrit = false) {
-    if (!boss) return;
-    boss.hp -= dmg;
-    boss.hurtFlash = 7;
-    feverGauge = Math.min(100, feverGauge + 2.5);
-    addPopup(boss.x + (Math.random() - 0.5) * 30, boss.y - 36, `${Math.round(dmg * 10)}`, isCrit ? '#fbbf24' : '#f5d0fe', isCrit ? 16 : 13);
-    window.boraAudio.playHit();
-
-    if (boss.hp <= 0) {
-      shake = 16;
-      runScore += 1200;
-      runGems += 40;
-      spawnParticles(boss.x, boss.y, '#fbbf24', 45, 6);
-      spawnParticles(boss.x, boss.y, boss.color, 45, 5.5);
-      boss = null;
-      enemyBullets = [];
-      window.boraAudio.playFever();
-      setTimeout(() => {
-        if (mode === 'playing') {
-          if (chapterIdx === window.CHAPTERS.length - 1) endRun(true);
-          else openSkillDraft();
-        }
-      }, 950);
-    }
+  function triggerEncoreUltimate() {
+    if (!battle || battle.busy || battle.encore < 100) return;
+    battle.busy = true;
+    battle.encore = 0;
+    const p = state.team[battle.activeIdx];
+    const e = battle.enemyTeam[battle.enemyIdx];
+    const dmg = Math.round(22 + p.atk * 1.1);
+    e.hp = Math.max(0, e.hp - dmg);
+    p.hp = Math.min(p.maxHp, p.hp + 10);
+    window.rpgAudio.playEncore();
+    el.bEnemyVisual.classList.add('shake');
+    setTimeout(() => el.bEnemyVisual.classList.remove('shake'), 320);
+    renderBattleState(`✦ REFRAIN ULTIME ENCORE ! ${dmg} dégâts cosmiques & +10 PV !`);
+    if (e.hp <= 0) setTimeout(handleEnemyDefeated, 900);
+    else setTimeout(enemyTurn, 950);
   }
 
-  function hurtPlayer() {
-    if (player.invuln > 0) return;
-    player.hp--;
-    player.invuln = 68;
-    shake = 12;
-    combo = 0;
-    window.boraAudio.playHurt();
-    spawnParticles(player.x, player.y, '#fb7185', 18, 4.2);
-    if (player.hp <= 0) {
-      endRun(false);
-    }
-  }
+  function startSynchroCapture() {
+    if (!battle || battle.busy || battle.isChampion) return;
+    battle.busy = true;
+    el.synchroWidget.classList.remove('hidden');
+    renderBattleState('Synchronise la fréquence 52 Hz au moment où le cercle cyan touche l’anneau doré !');
 
-  // --- Main 60fps Update ---
-  function update() {
-    if (mode !== 'playing') return;
-    if (slowMo > 0) {
-      slowMo--;
-      if (slowMo % 2 === 0) return;
-    }
+    let size = 94;
+    let done = false;
+    const e = battle.enemyTeam[battle.enemyIdx];
+    const hpFactor = 1 - e.hp / e.maxHp; // Easier when weakened!
+    const tolerance = 14 + hpFactor * 16 + (state.syncBoosts > 0 ? 8 : 0);
 
-    tick++;
-    if (shake > 0.3) shake *= 0.86;
-    if (bannerTimer > 0) bannerTimer--;
-    if (player.invuln > 0) player.invuln--;
-    if (player.dashCooldown > 0) player.dashCooldown--;
-    if (player.fireCooldown > 0) player.fireCooldown--;
-    if (comboTimer > 0) {
-      comboTimer--;
-      if (comboTimer === 0) combo = 0;
-    }
-    if (feverTimer > 0) {
-      feverTimer--;
-      if (feverTimer === 0) {
-        window.boraAudio.startMusic(boss ? 'boss' : 'normal');
-      }
-    }
-
-    // 1. Movement / Dash
-    if (player.dashTimer > 0) {
-      player.dashTimer--;
-      player.x += player.dashVx;
-      player.y += player.dashVy;
-      const tr = getEquipped('trails');
-      const col = tr.colors[tick % tr.colors.length];
-      spawnParticles(player.x, player.y, col, 2, 1.4);
-    } else {
-      let mx = 0, my = 0;
-      if (keys['arrowleft'] || keys['q'] || keys['a']) mx -= 1;
-      if (keys['arrowright'] || keys['d']) mx += 1;
-      if (keys['arrowup'] || keys['z'] || keys['w']) my -= 1;
-      if (keys['arrowdown'] || keys['s']) my += 1;
-      if (joy.active) { mx = joy.dx; my = joy.dy; }
-      const len = Math.hypot(mx, my);
-      const spd = (3.9 + profile.talents.speed * 0.32) * (1 + (build.tempo || 0) * 0.12) * (feverTimer > 0 ? 1.18 : 1);
-      if (len > 0.05) {
-        player.x += (mx / len) * spd;
-        player.y += (my / len) * spd;
-      }
-    }
-    clampToArena(player, player.r);
-
-    // Pet smooth follow
-    pet.x += (player.x - Math.cos(player.aimAngle) * 32 - pet.x) * 0.1;
-    pet.y += (player.y - Math.sin(player.aimAngle) * 32 - pet.y) * 0.1;
-
-    // 2. Aiming & Firing
-    let closestTarget = boss;
-    let bestD = boss ? Math.hypot(boss.x - player.x, boss.y - player.y) : 9999;
-    enemies.forEach((e) => {
-      const d = Math.hypot(e.x - player.x, e.y - player.y);
-      if (d < bestD) { bestD = d; closestTarget = e; }
-    });
-
-    if (autoAim && closestTarget) {
-      player.aimAngle = Math.atan2(closestTarget.y - player.y, closestTarget.x - player.x);
-    } else {
-      player.aimAngle = Math.atan2(mouse.y - player.y, mouse.x - player.x);
-    }
-
-    // Paris Rhythm Zone bonus
-    const inRhythmZone =
-      chapter.special === 'rhythm_zone' &&
-      Math.hypot(player.x - 480, player.y - 285) < 110;
-    const baseRate = Math.max(6, Math.round(16 / (1 + (build.tempo || 0) * 0.25) / (feverTimer > 0 ? 1.65 : 1) / (inRhythmZone ? 1.35 : 1)));
-
-    if ((autoAim && closestTarget) || mouse.down) {
-      if (player.fireCooldown <= 0) {
-        player.fireCooldown = baseRate;
-        firePlayerShot();
-      }
-    }
-
-    // 3. Orbiting Smeraldo Blades
-    if (build.orbit > 0) {
-      player.orbitAngle += 0.09;
-      const bladeCount = build.orbit * 2;
-      for (let i = 0; i < bladeCount; i++) {
-        const a = player.orbitAngle + (i / bladeCount) * Math.PI * 2;
-        const bx = player.x + Math.cos(a) * 56;
-        const by = player.y + Math.sin(a) * 56;
-        if (tick % 8 === 0) {
-          enemies.forEach((e) => {
-            if (Math.hypot(bx - e.x, by - e.y) < e.r + 12) damageEnemy(e, 1.1);
-          });
-          if (boss && Math.hypot(bx - boss.x, by - boss.y) < boss.r + 12) damageBoss(1.1);
+    const resolve = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(syncAnim);
+      el.synchroWidget.classList.add('hidden');
+      const diff = Math.abs(size - 54);
+      if (diff <= tolerance) {
+        if (state.syncBoosts > 0) state.syncBoosts--;
+        window.rpgAudio.playCapture();
+        if (!state.discoveredDex.includes(e.speciesId)) state.discoveredDex.push(e.speciesId);
+        if (state.team.length < 4) {
+          e.hp = e.maxHp;
+          state.team.push(e);
         }
-      }
-    }
-
-    // 4. Meteor Rain Synergy
-    if (build.meteors > 0 && (enemies.length > 0 || boss)) {
-      meteorTimer++;
-      const interval = Math.max(55, 145 - build.meteors * 22);
-      if (meteorTimer >= interval) {
-        meteorTimer = 0;
-        const target = boss || enemies[Math.floor(Math.random() * enemies.length)];
-        if (target) {
-          shockwaves.push({ x: target.x, y: target.y, r: 8, maxR: 70, color: '#fbbf24', life: 18 });
-          spawnParticles(target.x, target.y, '#fbbf24', 20, 4.5);
-          window.boraAudio.playMeteor();
-          const mDmg = (2.8 + build.meteors) * (1 + profile.talents.dmg * 0.15);
-          enemies.forEach((e) => {
-            if (Math.hypot(e.x - target.x, e.y - target.y) < 72 + e.r) damageEnemy(e, mDmg, true);
-          });
-          if (boss && Math.hypot(boss.x - target.x, boss.y - target.y) < 72 + boss.r) damageBoss(mDmg, true);
-        }
-      }
-    }
-
-    // 5. Player Bullets
-    for (let i = bullets.length - 1; i >= 0; i--) {
-      const b = bullets[i];
-      b.x += b.vx;
-      b.y += b.vy;
-      b.life--;
-      if (b.life <= 0 || b.x < ARENA.x1 || b.x > ARENA.x2 || b.y < ARENA.y1 || b.y > ARENA.y2 || pointHitsPillar(b.x, b.y)) {
-        bullets.splice(i, 1);
-        continue;
-      }
-
-      let removed = false;
-      for (const e of enemies) {
-        if (e.hp > 0 && Math.hypot(b.x - e.x, b.y - e.y) < b.r + e.r) {
-          damageEnemy(e, b.dmg, b.crit);
-          if (b.pierce > 0) b.pierce--;
-          else { bullets.splice(i, 1); removed = true; break; }
-        }
-      }
-      if (!removed && boss && Math.hypot(b.x - boss.x, b.y - boss.y) < b.r + boss.r) {
-        damageBoss(b.dmg, b.crit);
-        bullets.splice(i, 1);
-      }
-    }
-
-    // 6. Enemies Update
-    for (let i = enemies.length - 1; i >= 0; i--) {
-      const e = enemies[i];
-      if (e.hp <= 0) { enemies.splice(i, 1); continue; }
-      if (e.hurtFlash > 0) e.hurtFlash--;
-
-      const ang = Math.atan2(player.y - e.y, player.x - e.x);
-      const dist = Math.hypot(player.x - e.x, player.y - e.y);
-
-      if (e.type === 'shooter') {
-        if (dist > 220) { e.x += Math.cos(ang) * e.speed; e.y += Math.sin(ang) * e.speed; }
-        e.shootTimer--;
-        if (e.shootTimer <= 0) {
-          e.shootTimer = 95;
-          enemyBullets.push({ x: e.x, y: e.y, vx: Math.cos(ang) * 3.8, vy: Math.sin(ang) * 3.8, r: 6, color: '#fb7185', life: 150 });
-        }
+        state.gems += 35;
+        checkQuest('q_capture');
+        if (battle.wildEnt) battle.wildEnt.respawn = 450;
+        renderBattleState(`✦ SYNCHRO RÉUSSIE ! ${spiritDisplay(e).name} rejoint ton équipe (+35 💎) !`);
+        saveState();
+        setTimeout(closeBattle, 1300);
       } else {
-        e.x += Math.cos(ang) * e.speed;
-        e.y += Math.sin(ang) * e.speed;
+        window.rpgAudio.playError();
+        renderBattleState(`Synchronisation manquée ! Affaiblis encore ${spiritDisplay(e).name} et réessaie.`);
+        setTimeout(enemyTurn, 900);
       }
-      clampToArena(e, e.r);
+    };
 
-      if (Math.hypot(e.x - player.x, e.y - player.y) < e.r + player.r - 2) {
-        hurtPlayer();
+    el.btnSyncTap.onclick = resolve;
+    const step = () => {
+      size -= 1.35;
+      el.syncMoving.style.width = `${Math.max(20, size)}px`;
+      el.syncMoving.style.height = `${Math.max(20, size)}px`;
+      if (size <= 24) {
+        resolve();
+        return;
       }
-    }
+      syncAnim = requestAnimationFrame(step);
+    };
+    syncAnim = requestAnimationFrame(step);
+  }
 
-    // 7. Boss AI
-    if (boss) {
-      if (boss.hurtFlash > 0) boss.hurtFlash--;
-      const ang = Math.atan2(player.y - boss.y, player.x - boss.x);
-      boss.x += Math.cos(ang) * boss.speed * 0.55;
-      boss.y += Math.sin(ang) * boss.speed * 0.55;
-      clampToArena(boss, boss.r);
+  function enemyTurn() {
+    if (!battle) return;
+    const p = state.team[battle.activeIdx];
+    const e = battle.enemyTeam[battle.enemyIdx];
+    const ed = spiritDisplay(e);
+    const move = ed.moves.find((m) => m.power > 0) || ed.moves[0];
+    const dmg = Math.max(3, Math.round((move.power + e.atk * 0.5 - p.def * 0.4)));
+    p.hp = Math.max(0, p.hp - dmg);
+    el.bPlayerVisual.classList.add('shake');
+    setTimeout(() => el.bPlayerVisual.classList.remove('shake'), 280);
+    window.rpgAudio.playHit();
 
-      boss.timer--;
-      if (boss.timer <= 0) {
-        const enraged = boss.hp < boss.maxHp * 0.45;
-        boss.timer = enraged ? 48 : 68;
-        boss.angle += 0.45;
-
-        if (boss.pattern === 'spiral' || boss.pattern === 'eclipse') {
-          const count = enraged ? 10 : 7;
-          for (let k = 0; k < count; k++) {
-            const a = boss.angle + (k / count) * Math.PI * 2;
-            enemyBullets.push({ x: boss.x, y: boss.y, vx: Math.cos(a) * 3.7, vy: Math.sin(a) * 3.7, r: 7, color: boss.color, life: 180 });
-          }
-        } else {
-          const spread = enraged ? [-0.4, -0.2, 0, 0.2, 0.4] : [-0.28, 0, 0.28];
-          spread.forEach((off) => {
-            enemyBullets.push({
-              x: boss.x, y: boss.y,
-              vx: Math.cos(ang + off) * 4.4,
-              vy: Math.sin(ang + off) * 4.4,
-              r: 7.5, color: boss.color, life: 170
-            });
-          });
-        }
+    if (p.hp <= 0) {
+      const nextAlive = state.team.findIndex((s) => s.hp > 0);
+      if (nextAlive !== -1) {
+        battle.activeIdx = nextAlive;
+        battle.busy = false;
+        renderBattleState(`${spiritDisplay(p).name} est épuisé ! ${spiritDisplay(state.team[nextAlive]).name} prend le relais !`);
+      } else {
+        renderBattleState('Ton équipe est épuisée… Retour au Café Starlight pour te reposer !');
+        setTimeout(() => {
+          state.team.forEach((s) => (s.hp = s.maxHp));
+          closeBattle();
+        }, 1400);
       }
-
-      if (Math.hypot(boss.x - player.x, boss.y - player.y) < boss.r + player.r - 4) {
-        hurtPlayer();
-      }
-    }
-
-    // 8. Enemy Bullets
-    for (let i = enemyBullets.length - 1; i >= 0; i--) {
-      const b = enemyBullets[i];
-      b.x += b.vx;
-      b.y += b.vy;
-      b.life--;
-      if (b.life <= 0 || b.x < ARENA.x1 || b.x > ARENA.x2 || b.y < ARENA.y1 || b.y > ARENA.y2 || pointHitsPillar(b.x, b.y)) {
-        enemyBullets.splice(i, 1);
-        continue;
-      }
-      if (Math.hypot(b.x - player.x, b.y - player.y) < b.r + player.r - 3) {
-        enemyBullets.splice(i, 1);
-        hurtPlayer();
-      }
-    }
-
-    // 9. Gems Pickup & Pet Magnet
-    const hasPet = profile.equipped.pets !== 'pet_none';
-    const magRange = (85 + profile.talents.magnet * 32) * (hasPet ? 1.35 : 1);
-    for (let i = gems.length - 1; i >= 0; i--) {
-      const g = gems[i];
-      const d = Math.hypot(player.x - g.x, player.y - g.y);
-      if (d < magRange) {
-        g.x += ((player.x - g.x) / (d || 1)) * 6.5;
-        g.y += ((player.y - g.y) / (d || 1)) * 6.5;
-      }
-      if (d < 20) {
-        runGems += g.val;
-        window.boraAudio.playGem();
-        gems.splice(i, 1);
-      }
-    }
-
-    // 10. Wave Clear Check
-    if (!bossPhase && enemies.length === 0) {
-      openSkillDraft();
-    }
-
-    // 11. FX Cleanup
-    for (let i = particles.length - 1; i >= 0; i--) {
-      const pt = particles[i];
-      pt.x += pt.vx; pt.y += pt.vy; pt.life--;
-      if (pt.life <= 0) particles.splice(i, 1);
-    }
-    for (let i = popups.length - 1; i >= 0; i--) {
-      popups[i].y -= 0.85; popups[i].life--;
-      if (popups[i].life <= 0) popups.splice(i, 1);
-    }
-    for (let i = lightnings.length - 1; i >= 0; i--) {
-      lightnings[i].life--;
-      if (lightnings[i].life <= 0) lightnings.splice(i, 1);
-    }
-    for (let i = shockwaves.length - 1; i >= 0; i--) {
-      const s = shockwaves[i];
-      s.r += (s.maxR - s.r) * 0.25;
-      s.life--;
-      if (s.life <= 0) shockwaves.splice(i, 1);
+    } else {
+      battle.busy = false;
+      renderBattleState(`${ed.name} utilise ${move.name} (${dmg} dégâts) ! À ton tour !`);
     }
   }
 
-  // --- 60fps Render ---
-  function draw() {
-    ctx.save();
-    if (shake > 0.4) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-
-    // 1. Exterior Passing Starry Night Sky (visible above/below the train car)
-    ctx.fillStyle = '#04010f';
-    ctx.fillRect(0, 0, VW, VH);
-    bgStars.forEach((s) => {
-      s.x -= s.spd;
-      if (s.x < 0) s.x = VW;
-      ctx.fillStyle = 'rgba(233, 213, 255, 0.7)';
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.fill();
+  function handleEnemyDefeated() {
+    if (!battle) return;
+    const defeated = battle.enemyTeam[battle.enemyIdx];
+    // Shared Team XP (Modern Pokémon comfort!)
+    const xpGain = 22 + defeated.lvl * 10;
+    let evoMsg = '';
+    state.team.forEach((s) => {
+      s.xp += xpGain;
+      while (s.xp >= s.xpNext) {
+        s.xp -= s.xpNext;
+        s.lvl++;
+        s.xpNext = s.lvl * 35;
+        s.maxHp += 4;
+        s.hp = s.maxHp;
+        s.atk += 2;
+        s.def += 1;
+        window.rpgAudio.playLevelUp();
+        if (s.lvl === 5) evoMsg = ` ✦ ${spiritDisplay(s).name} a évolué !`;
+      }
     });
 
-    // 2. Train Car Arena Floor & Glowing Neon Trim
-    ctx.fillStyle = chapter.floorColor;
-    ctx.strokeStyle = feverTimer > 0 ? '#fbbf24' : chapter.accent;
-    ctx.lineWidth = 3;
+    if (battle.enemyIdx + 1 < battle.enemyTeam.length) {
+      battle.enemyIdx++;
+      battle.busy = false;
+      renderBattleState(`+${xpGain} XP partagé !${evoMsg} Le Champion envoie ${spiritDisplay(battle.enemyTeam[battle.enemyIdx]).name} !`);
+      return;
+    }
+
+    // Battle Won!
+    const gemReward = battle.isChampion ? (battle.hardMode ? 120 : 150) : 30;
+    state.gems += gemReward;
+    if (battle.wildEnt) battle.wildEnt.respawn = 450;
+
+    let badgeMsg = '';
+    if (battle.isChampion) {
+      if (!state.badges.includes(battle.champ.badge)) {
+        state.badges.push(battle.champ.badge);
+        badgeMsg = ` 🏅 ${battle.champ.badge} obtenu !`;
+      }
+      if (battle.champ.id === 'champ_seoul') checkQuest('q_seoul_badge');
+      if (battle.champ.id === 'champ_tokyo') checkQuest('q_tokyo_badge');
+    }
+
+    saveState();
+    window.rpgAudio.playCapture();
+    renderBattleState(`Victoire ! +${xpGain} XP partagé & +${gemReward} 💎 !${evoMsg}${badgeMsg}`);
+    setTimeout(closeBattle, 1550);
+  }
+
+  function closeBattle() {
+    cancelAnimationFrame(timingAnim);
+    cancelAnimationFrame(syncAnim);
+    el.timingWidget.classList.add('hidden');
+    el.synchroWidget.classList.add('hidden');
+    el.screenBattle.classList.add('hidden');
+    battle = null;
+    mode = 'explore';
+    window.rpgAudio.startMusic('town');
+  }
+
+  // =========================================================================
+  // 2.5D ISOMETRIC DIORAMA RENDERER (Style 3!)
+  // =========================================================================
+  function drawIsoTile(gx, gy, fill, stroke = 'rgba(255,255,255,0.06)') {
+    const p = toIso(gx, gy);
     ctx.beginPath();
-    ctx.roundRect(ARENA.x1, ARENA.y1, ARENA.x2 - ARENA.x1, ARENA.y2 - ARENA.y1, 18);
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(p.x + TILE_W / 2, p.y + TILE_H / 2);
+    ctx.lineTo(p.x, p.y + TILE_H);
+    ctx.lineTo(p.x - TILE_W / 2, p.y + TILE_H / 2);
+    ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  function drawIsoBuilding(b) {
+    const pTop = toIso(b.x, b.y);
+    const pRight = toIso(b.x + b.w, b.y);
+    const pBot = toIso(b.x + b.w, b.y + b.h);
+    const pLeft = toIso(b.x, b.y + b.h);
+    const h = b.height;
+
+    // Left Wall
+    ctx.fillStyle = b.wall;
+    ctx.beginPath();
+    ctx.moveTo(pLeft.x, pLeft.y);
+    ctx.lineTo(pBot.x, pBot.y);
+    ctx.lineTo(pBot.x, pBot.y - h);
+    ctx.lineTo(pLeft.x, pLeft.y - h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Right Wall (slightly darker for 3D depth)
+    ctx.fillStyle = 'rgba(10, 6, 26, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(pBot.x, pBot.y);
+    ctx.lineTo(pRight.x, pRight.y);
+    ctx.lineTo(pRight.x, pRight.y - h);
+    ctx.lineTo(pBot.x, pBot.y - h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Warm Glowing Windows
+    ctx.fillStyle = '#fde68a';
+    const mxL = (pLeft.x + pBot.x) / 2;
+    const myL = (pLeft.y + pBot.y) / 2 - h * 0.45;
+    ctx.fillRect(mxL - 7, myL - 6, 14, 12);
+
+    // Roof
+    ctx.fillStyle = b.roof;
+    ctx.beginPath();
+    ctx.moveTo(pTop.x, pTop.y - h);
+    ctx.lineTo(pRight.x, pRight.y - h);
+    ctx.lineTo(pBot.x, pBot.y - h);
+    ctx.lineTo(pLeft.x, pLeft.y - h);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Floating Label Tag
+    const cx = (pTop.x + pBot.x) / 2;
+    const cy = (pTop.y + pBot.y) / 2 - h - 14;
+    ctx.fillStyle = 'rgba(8, 4, 22, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(cx - 58, cy - 11, 116, 20, 10);
+    ctx.fill();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 10.5px Outfit, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(b.label, cx, cy + 3);
+  }
+
+  function drawIsoProp(p) {
+    const pos = toIso(p.x, p.y);
+    const cx = pos.x;
+    const cy = pos.y + TILE_H / 2;
+
+    if (p.type === 'tree') {
+      // Cherry Blossom Diorama Tree
+      ctx.fillStyle = '#5c3a21';
+      ctx.fillRect(cx - 4, cy - 22, 8, 22);
+      ctx.fillStyle = '#f472b6';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 30, 18, 0, Math.PI * 2);
+      ctx.arc(cx - 12, cy - 22, 12, 0, Math.PI * 2);
+      ctx.arc(cx + 12, cy - 22, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fbcfe8';
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy - 34, 8, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'lamp') {
+      // Warm Glowing Streetlamp
+      const glow = ctx.createRadialGradient(cx, cy - 4, 4, cx, cy - 4, 46);
+      glow.addColorStop(0, 'rgba(251, 191, 36, 0.35)');
+      glow.addColorStop(1, 'rgba(251, 191, 36, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy - 4, 46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx, cy - 30);
+      ctx.stroke();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(cx, cy - 32, 6, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (p.type === 'fountain') {
+      ctx.fillStyle = '#475569';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, 26, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 2, 20, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+      const rip = 6 + (tick % 30) * 0.45;
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - 2, rip, rip * 0.5, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (p.type === 'heal_pillar') {
+      ctx.save();
+      ctx.shadowColor = '#34d399';
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.roundRect(cx - 8, cy - 28, 16, 28, 6);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('♥', cx, cy - 11);
+      ctx.restore();
+    }
+  }
+
+  function drawChibiAvatar(gx, gy) {
+    const pos = toIso(gx, gy);
+    const cx = pos.x;
+    const cy = pos.y + TILE_H / 2;
+    const outfit = getEquipped('outfits');
+    const hair = getEquipped('hairs');
+    const bob = walkTarget || keys['arrowup'] || keys['arrowdown'] || keys['arrowleft'] || keys['arrowright'] || keys['z'] || keys['q'] || keys['s'] || keys['d']
+      ? Math.abs(Math.sin(tick * 0.25)) * 4
+      : 0;
+
+    // Shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy + 2, 12, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Outfit Jacket
+    ctx.fillStyle = outfit.jacket;
+    ctx.strokeStyle = outfit.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(cx - 10, cy - 20 - bob, 20, 18, 7);
     ctx.fill();
     ctx.stroke();
 
-    // Subtle Stage Grid
-    ctx.strokeStyle = 'rgba(192, 132, 252, 0.08)';
-    ctx.lineWidth = 1;
-    for (let gx = ARENA.x1 + 48; gx < ARENA.x2; gx += 48) {
-      ctx.beginPath(); ctx.moveTo(gx, ARENA.y1); ctx.lineTo(gx, ARENA.y2); ctx.stroke();
-    }
-    for (let gy = ARENA.y1 + 48; gy < ARENA.y2; gy += 48) {
-      ctx.beginPath(); ctx.moveTo(ARENA.x1, gy); ctx.lineTo(ARENA.x2, gy); ctx.stroke();
-    }
+    // Chibi Head
+    ctx.fillStyle = '#fde68a';
+    ctx.beginPath();
+    ctx.arc(cx, cy - 28 - bob, 10, 0, Math.PI * 2);
+    ctx.fill();
 
-    // Paris Special: Glowing Rhythm Boost Zone
-    if (chapter.special === 'rhythm_zone') {
-      const pulse = 104 + Math.sin(tick * 0.14) * 8;
-      ctx.save();
-      ctx.strokeStyle = '#38bdf8';
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.11)';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(480, 285, pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(186, 230, 253, 0.7)';
-      ctx.font = '700 11px Outfit, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('ZONE RYTHME (+35% CADENCE)', 480, 289);
-      ctx.restore();
-    }
+    // Hair
+    ctx.fillStyle = hair.color;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 30 - bob, 10.5, Math.PI, 0);
+    ctx.fill();
 
-    // Pillars / Cover
-    chapter.pillars.forEach((p) => {
-      ctx.fillStyle = '#1e1042';
-      ctx.strokeStyle = chapter.accent;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(p.x, p.y, p.w, p.h, 8);
-      ctx.fill();
-      ctx.stroke();
-    });
+    // Headphones
+    ctx.strokeStyle = outfit.accent;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 29 - bob, 11.5, Math.PI, 0);
+    ctx.stroke();
+  }
 
-    // Shockwaves
-    shockwaves.forEach((s) => {
-      ctx.save();
-      ctx.globalAlpha = Math.max(0, s.life / 18);
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    });
+  function drawWorld() {
+    // 1. Night Sky
+    const sky = ctx.createLinearGradient(0, 0, 0, VH);
+    sky.addColorStop(0, zone.skyTop);
+    sky.addColorStop(1, zone.skyBot);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, VW, VH);
 
-    // Gems
-    gems.forEach((g) => {
-      ctx.save();
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.moveTo(g.x, g.y - 7);
-      ctx.lineTo(g.x + 6, g.y);
-      ctx.lineTo(g.x, g.y + 7);
-      ctx.lineTo(g.x - 6, g.y);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-    });
-
-    // Orbiting Smeraldo Blades
-    if (build.orbit > 0) {
-      const cnt = build.orbit * 2;
-      for (let i = 0; i < cnt; i++) {
-        const a = player.orbitAngle + (i / cnt) * Math.PI * 2;
-        const bx = player.x + Math.cos(a) * 56;
-        const by = player.y + Math.sin(a) * 56;
-        ctx.save();
-        ctx.shadowColor = '#f472b6';
-        ctx.shadowBlur = 12;
-        ctx.fillStyle = '#f472b6';
-        ctx.beginPath();
-        ctx.arc(bx, by, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    }
-
-    // Companion Pet
-    const eqPet = getEquipped('pets');
-    if (eqPet.id !== 'pet_none') {
-      ctx.save();
-      ctx.shadowColor = eqPet.color;
-      ctx.shadowBlur = 14;
-      ctx.font = '20px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(eqPet.icon, pet.x, pet.y + Math.sin(tick * 0.1) * 4);
-      ctx.restore();
-    }
-
-    // Player Avatar (Styled with Equipped Cosmetics!)
-    const av = getEquipped('avatars');
-    if (player.invuln % 6 < 4) {
-      ctx.save();
-      ctx.translate(player.x, player.y);
-
-      // Fever or Avatar Aura
-      const auraR = feverTimer > 0 ? 34 : 26;
-      const ag = ctx.createRadialGradient(0, 0, 4, 0, 0, auraR);
-      ag.addColorStop(0, feverTimer > 0 ? 'rgba(251, 191, 36, 0.55)' : av.aura);
-      ag.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = ag;
-      ctx.beginPath();
-      ctx.arc(0, 0, auraR, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Body
-      ctx.fillStyle = av.body;
-      ctx.strokeStyle = av.trim;
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, player.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      // Equipped Lightstick pointer
-      const lx = Math.cos(player.aimAngle) * 18;
-      const ly = Math.sin(player.aimAngle) * 18;
-      const wp = getEquipped('weapons');
-      ctx.shadowColor = wp.color;
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = wp.color;
-      ctx.beginPath();
-      ctx.arc(lx, ly, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Enemies
-    enemies.forEach((e) => {
-      ctx.save();
-      ctx.translate(e.x, e.y);
-      ctx.fillStyle = e.hurtFlash > 0 ? '#ffffff' : e.type === 'tank' ? '#7f1d1d' : e.type === 'shooter' ? '#0369a1' : '#581c87';
-      ctx.strokeStyle = '#fb7185';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, e.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      // Eyes
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(-5, -3, 3, 3);
-      ctx.fillRect(2, -3, 3, 3);
-      ctx.restore();
-    });
-
-    // Boss
-    if (boss) {
-      ctx.save();
-      ctx.translate(boss.x, boss.y);
-      ctx.shadowColor = boss.color;
-      ctx.shadowBlur = 24;
-      ctx.fillStyle = boss.hurtFlash > 0 ? '#ffffff' : '#1b0933';
-      ctx.strokeStyle = boss.color;
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(0, 0, boss.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = '#fb7185';
-      ctx.beginPath();
-      ctx.arc(-11, -4, 5.5, 0, Math.PI * 2);
-      ctx.arc(11, -4, 5.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-
-    // Player Bullets
-    bullets.forEach((b) => {
-      ctx.save();
-      ctx.shadowColor = b.color;
-      ctx.shadowBlur = 12;
-      ctx.fillStyle = b.color;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = b.core;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r * 0.45, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    // Enemy Bullets
-    enemyBullets.forEach((b) => {
-      ctx.save();
-      ctx.shadowColor = b.color;
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = b.color;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r * 0.35, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    // Chain Lightnings
-    lightnings.forEach((l) => {
-      ctx.save();
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(l.x1, l.y1);
-      ctx.lineTo((l.x1 + l.x2) / 2 + (Math.random() - 0.5) * 18, (l.y1 + l.y2) / 2 + (Math.random() - 0.5) * 18);
-      ctx.lineTo(l.x2, l.y2);
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    // Particles & Popups
-    particles.forEach((pt) => {
-      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-
-    popups.forEach((pp) => {
-      ctx.globalAlpha = Math.min(1, pp.life / 16);
-      ctx.fillStyle = pp.color;
-      ctx.font = `800 ${pp.size}px Outfit, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.fillText(pp.text, pp.x, pp.y);
-    });
-    ctx.globalAlpha = 1;
-
-    // London Special: Spotlight Atmosphere
-    if (chapter.special === 'spotlight' && mode === 'playing') {
-      const fog = ctx.createRadialGradient(player.x, player.y, 130, player.x, player.y, 380);
-      fog.addColorStop(0, 'rgba(5, 2, 17, 0)');
-      fog.addColorStop(1, 'rgba(5, 2, 17, 0.72)');
-      ctx.fillStyle = fog;
-      ctx.fillRect(ARENA.x1, ARENA.y1, ARENA.x2 - ARENA.x1, ARENA.y2 - ARENA.y1);
-    }
-
-    // --- IN-CANVAS DIEGETIC ROGUELITE HUD ---
-    if (mode !== 'title') {
-      // Top-left: Hearts + Score
-      ctx.fillStyle = 'rgba(7, 4, 22, 0.8)';
-      ctx.strokeStyle = 'rgba(192, 132, 252, 0.35)';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(14, 12, 265, 42, 10);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'left';
-      for (let i = 0; i < player.maxHp; i++) {
-        ctx.fillStyle = i < player.hp ? '#fb7185' : 'rgba(255,255,255,0.16)';
-        ctx.fillText('♥', 24 + i * 18, 38);
-      }
-      ctx.fillStyle = '#fde68a';
-      ctx.font = '700 14px JetBrains Mono, monospace';
-      ctx.fillText(`PTS ${runScore}`, 175, 38);
-
-      // Top-center: Boss HP or Chapter/Wave
-      if (boss) {
-        ctx.fillStyle = 'rgba(7, 4, 22, 0.85)';
-        ctx.beginPath();
-        ctx.roundRect(VW / 2 - 165, 12, 330, 42, 10);
-        ctx.fill();
-        ctx.fillStyle = boss.color;
-        ctx.font = '800 11px Outfit, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(boss.name, VW / 2, 27);
-        ctx.fillStyle = 'rgba(255,255,255,0.15)';
-        ctx.fillRect(VW / 2 - 140, 34, 280, 10);
-        ctx.fillStyle = boss.color;
-        ctx.fillRect(VW / 2 - 140, 34, Math.max(0, boss.hp / boss.maxHp) * 280, 10);
-      } else {
-        ctx.fillStyle = 'rgba(7, 4, 22, 0.8)';
-        ctx.strokeStyle = 'rgba(192, 132, 252, 0.35)';
-        ctx.beginPath();
-        ctx.roundRect(VW / 2 - 140, 12, 280, 42, 10);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#e9d5ff';
-        ctx.font = '700 13px Outfit, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${chapter.city.toUpperCase()} • VAGUE ${waveIdx + 1}/${chapter.waves.length}`, VW / 2, 38);
-      }
-
-      // Top-right: ENCORE FEVER Gauge
-      ctx.fillStyle = 'rgba(7, 4, 22, 0.8)';
-      ctx.strokeStyle = feverGauge >= 100 || feverTimer > 0 ? '#fbbf24' : 'rgba(192, 132, 252, 0.35)';
-      ctx.beginPath();
-      ctx.roundRect(VW - 220, 12, 206, 42, 10);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = feverGauge >= 100 ? '#fbbf24' : '#cbd5e1';
-      ctx.font = '800 10px Outfit, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(feverTimer > 0 ? '✦ ENCORE FEVER ACTIF ! ✦' : feverGauge >= 100 ? 'APPUIE [F] — ENCORE FEVER !' : 'JAUGE ENCORE FEVER', VW - 117, 26);
-      ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.fillRect(VW - 205, 32, 176, 10);
-      ctx.fillStyle = feverTimer > 0 ? '#fbbf24' : '#c084fc';
-      const pct = feverTimer > 0 ? feverTimer / (420 + (build.fever || 0) * 120) : feverGauge / 100;
-      ctx.fillRect(VW - 205, 32, Math.min(1, pct) * 176, 10);
-
-      // Wave / Boss Banner
-      if (bannerTimer > 0) {
-        ctx.globalAlpha = Math.min(1, bannerTimer / 25);
-        ctx.fillStyle = 'rgba(7, 4, 22, 0.88)';
-        ctx.strokeStyle = chapter.accent;
-        ctx.beginPath();
-        ctx.roundRect(VW / 2 - 220, VH / 2 - 26, 440, 52, 14);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff';
-        ctx.font = '900 18px Outfit, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(bannerText, VW / 2, VH / 2 + 6);
-        ctx.globalAlpha = 1;
-      }
-    }
-
+    // 2. Elevated Bora-Express Train passing gently along top edge!
+    const trainX = ((tick * 1.4) % (VW + 360)) - 220;
+    ctx.fillStyle = 'rgba(168, 85, 247, 0.25)';
+    ctx.fillRect(0, 44, VW, 4);
+    ctx.save();
+    ctx.shadowColor = '#c084fc';
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = '#7e22ce';
+    ctx.beginPath();
+    ctx.roundRect(trainX, 24, 190, 22, 10);
+    ctx.fill();
+    ctx.fillStyle = '#fef08a';
+    for (let i = 0; i < 5; i++) ctx.fillRect(trainX + 16 + i * 32, 30, 18, 8);
     ctx.restore();
+
+    // 3. Diorama 3D Base Rim
+    const bL = toIso(0, zone.size);
+    const bB = toIso(zone.size, zone.size);
+    const bR = toIso(zone.size, 0);
+    ctx.fillStyle = '#120a2c';
+    ctx.beginPath();
+    ctx.moveTo(bL.x, bL.y);
+    ctx.lineTo(bB.x, bB.y);
+    ctx.lineTo(bB.x, bB.y + 20);
+    ctx.lineTo(bL.x, bL.y + 20);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#0a051c';
+    ctx.beginPath();
+    ctx.moveTo(bB.x, bB.y);
+    ctx.lineTo(bR.x, bR.y);
+    ctx.lineTo(bR.x, bR.y + 20);
+    ctx.lineTo(bB.x, bB.y + 20);
+    ctx.closePath();
+    ctx.fill();
+
+    // 4. Isometric Floor Tiles
+    for (let gx = 0; gx < zone.size; gx++) {
+      for (let gy = 0; gy < zone.size; gy++) {
+        const isPath = gx === 5 || gy === 5;
+        const isPark = gx >= 6 && gy >= 3 && gy <= 8 && !isPath;
+        const col = isPath ? zone.pathTile : isPark ? zone.parkTile : (gx + gy) % 2 === 0 ? zone.tileA : zone.tileB;
+        drawIsoTile(gx, gy, col);
+      }
+    }
+
+    // 5. Depth-Sorted 2.5D Render Queue (Painter's Algorithm by x + y)
+    const drawList = [];
+
+    zone.buildings.forEach((b) => {
+      drawList.push({ depth: b.x + b.w - 0.5 + b.y + b.h - 0.5, fn: () => drawIsoBuilding(b) });
+    });
+    zone.props.forEach((p) => {
+      drawList.push({ depth: p.x + p.y, fn: () => drawIsoProp(p) });
+    });
+    zone.npcs.forEach((npc) => {
+      drawList.push({
+        depth: npc.x + npc.y,
+        fn: () => {
+          const pos = toIso(npc.x, npc.y);
+          ctx.fillStyle = 'rgba(0,0,0,0.4)';
+          ctx.beginPath();
+          ctx.ellipse(pos.x, pos.y + TILE_H / 2 + 2, 11, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.font = '24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(npc.icon, pos.x, pos.y + TILE_H / 2 - 8 + Math.sin(tick * 0.08) * 2);
+        }
+      });
+    });
+
+    // Wild Spirits visible on the map!
+    wildEntities.forEach((w) => {
+      if (w.respawn > 0) return;
+      const sp = window.SPIRIT_SPECIES[w.species];
+      drawList.push({
+        depth: w.x + w.y,
+        fn: () => {
+          const pos = toIso(w.x, w.y);
+          const bob = Math.sin(tick * 0.1 + w.phase) * 5;
+          ctx.save();
+          ctx.shadowColor = sp.color;
+          ctx.shadowBlur = 14;
+          ctx.font = '24px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(sp.icon, pos.x, pos.y + TILE_H / 2 - 10 + bob);
+          ctx.fillStyle = '#fde68a';
+          ctx.font = 'bold 10px JetBrains Mono, monospace';
+          ctx.fillText(`♪ Niv.${w.lvl}`, pos.x, pos.y + TILE_H / 2 - 34 + bob);
+          ctx.restore();
+        }
+      });
+    });
+
+    // Following Companion Spirit!
+    const lead = state.team[0];
+    if (lead) {
+      const ld = spiritDisplay(lead);
+      const skin = getEquipped('skins');
+      drawList.push({
+        depth: companionPos.x + companionPos.y,
+        fn: () => {
+          const pos = toIso(companionPos.x, companionPos.y);
+          const bob = Math.sin(tick * 0.12) * 4;
+          ctx.save();
+          ctx.shadowColor = skin.aura || ld.color;
+          ctx.shadowBlur = 16;
+          ctx.font = '22px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(ld.icon, pos.x, pos.y + TILE_H / 2 - 12 + bob);
+          ctx.restore();
+        }
+      });
+    }
+
+    // Player Avatar
+    drawList.push({
+      depth: state.player.x + state.player.y + 0.05,
+      fn: () => drawChibiAvatar(state.player.x, state.player.y)
+    });
+
+    drawList.sort((a, b) => a.depth - b.depth);
+    drawList.forEach((item) => item.fn());
+
+    // 6. Cozy Drifting Cherry Petals / Rain
+    weatherParticles.forEach((wp) => {
+      wp.x += wp.vx;
+      wp.y += wp.vy;
+      if (wp.y > VH) { wp.y = -6; wp.x = Math.random() * VW; }
+      if (wp.x < 0) wp.x = VW;
+      if (zone.weather === 'petals') {
+        ctx.fillStyle = 'rgba(244, 114, 182, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(wp.x, wp.y, wp.r, wp.r * 0.55, tick * 0.04, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.25)';
+        ctx.beginPath();
+        ctx.moveTo(wp.x, wp.y);
+        ctx.lineTo(wp.x - 4, wp.y + 11);
+        ctx.stroke();
+      }
+    });
+  }
+
+  // --- Main Loop ---
+  function updateWorld() {
+    tick++;
+    if (mode !== 'explore') return;
+
+    // Movement in isometric screen directions
+    let sx = 0, sy = 0;
+    if (keys['arrowleft'] || keys['q'] || keys['a']) sx -= 1;
+    if (keys['arrowright'] || keys['d']) sx += 1;
+    if (keys['arrowup'] || keys['z'] || keys['w']) sy -= 1;
+    if (keys['arrowdown'] || keys['s']) sy += 1;
+
+    const spd = 0.072;
+    let dx = 0, dy = 0;
+    if (sx !== 0 || sy !== 0) {
+      walkTarget = null;
+      // Convert screen direction to isometric grid vector
+      dx = sx + sy;
+      dy = sy - sx;
+      const len = Math.hypot(dx, dy) || 1;
+      dx = (dx / len) * spd;
+      dy = (dy / len) * spd;
+    } else if (walkTarget) {
+      const tx = walkTarget.x - state.player.x;
+      const ty = walkTarget.y - state.player.y;
+      const d = Math.hypot(tx, ty);
+      if (d > 0.12) {
+        dx = (tx / d) * spd;
+        dy = (ty / d) * spd;
+      } else {
+        walkTarget = null;
+      }
+    }
+
+    if (dx !== 0 && !isBlocked(state.player.x + dx, state.player.y)) state.player.x += dx;
+    if (dy !== 0 && !isBlocked(state.player.x, state.player.y + dy)) state.player.y += dy;
+
+    // Companion smooth follow behind player
+    const cd = Math.hypot(state.player.x - companionPos.x, state.player.y - companionPos.y);
+    if (cd > 0.85) {
+      companionPos.x += (state.player.x - companionPos.x) * 0.08;
+      companionPos.y += (state.player.y - companionPos.y) * 0.08;
+    }
+
+    // Wild spirits gentle wandering
+    wildEntities.forEach((w) => {
+      if (w.respawn > 0) { w.respawn--; return; }
+      w.x = w.homeX + Math.sin(tick * 0.02 + w.phase) * 0.45;
+      w.y = w.homeY + Math.cos(tick * 0.022 + w.phase) * 0.45;
+    });
+
+    nearbyAction = findNearbyInteraction();
+    if (nearbyAction) {
+      el.interactPill.textContent = nearbyAction.label;
+      el.interactPill.classList.remove('hidden');
+    } else {
+      el.interactPill.classList.add('hidden');
+    }
   }
 
   function loop() {
-    update();
-    draw();
+    updateWorld();
+    drawWorld();
     requestAnimationFrame(loop);
   }
 
-  // --- Shop & Workshop UI ---
-  let activeShopCat = 'avatars';
+  // =========================================================================
+  // TEAM, QUESTS & AVATAR SHOP MODALS
+  // =========================================================================
+  function openTeam() {
+    mode = 'modal';
+    el.teamGrid.innerHTML = state.team
+      .map((s, i) => {
+        const d = spiritDisplay(s);
+        return `
+          <div class="team-slot ${i === 0 ? 'leader' : ''}" data-idx="${i}">
+            <div style="font-size:2rem;">${d.icon}</div>
+            <strong>${d.name}</strong>
+            <div style="font-size:0.75rem;color:#fbbf24;">${i === 0 ? '★ Leader (te suit)' : 'Cliquer = Leader'}</div>
+            <div class="mono" style="font-size:0.75rem;color:#cbd5e1;">Niv.${s.lvl} • ${s.hp}/${s.maxHp} PV</div>
+            <span class="type-badge">${d.type}</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    el.teamGrid.querySelectorAll('.team-slot').forEach((card) => {
+      card.addEventListener('click', () => {
+        const idx = Number(card.dataset.idx);
+        if (idx > 0) {
+          [state.team[0], state.team[idx]] = [state.team[idx], state.team[0]];
+          window.rpgAudio.playClick();
+          saveState();
+          openTeam();
+        }
+      });
+    });
+
+    const allSpecies = Object.values(window.SPIRIT_SPECIES);
+    el.dexProgress.textContent = `${state.discoveredDex.length}/${allSpecies.length}`;
+    el.dexGrid.innerHTML = allSpecies
+      .map((sp) => {
+        const seen = state.discoveredDex.includes(sp.id);
+        return `<div class="dex-item ${seen ? 'seen' : ''}">
+          <div style="font-size:1.3rem;">${seen ? sp.icon : '❓'}</div>
+          <div>${seen ? sp.name : 'Inconnu'}</div>
+        </div>`;
+      })
+      .join('');
+
+    el.screenTeam.classList.remove('hidden');
+  }
+
+  function openQuests() {
+    mode = 'modal';
+    el.questsList.innerHTML = window.QUESTS.map((q) => {
+      const done = state.completedQuests.includes(q.id);
+      return `
+        <div class="quest-row ${done ? 'done' : ''}">
+          <div>
+            <strong>${done ? '✓ ' : '✦ '}${q.title}</strong>
+            <div style="font-size:0.82rem;color:#cbd5e1;">${q.desc}</div>
+          </div>
+          <span class="mono" style="color:${done ? '#34d399' : '#fbbf24'};font-weight:800;">
+            ${done ? 'TERMINÉ' : `+${q.reward} 💎`}
+          </span>
+        </div>
+      `;
+    }).join('');
+    el.screenQuests.classList.remove('hidden');
+  }
+
+  let shopCat = 'outfits';
+  function openShop() {
+    mode = 'modal';
+    renderShop();
+    el.screenShop.classList.remove('hidden');
+  }
+
   function renderShop() {
-    refreshCurrencyHUD();
-    const list = window.SHOP_ITEMS[activeShopCat];
+    refreshTopHUD();
+    const list = window.RPG_SHOP[shopCat];
     el.shopGrid.innerHTML = list
       .map((item) => {
-        const owned = profile.owned.includes(item.id);
-        const equipped = profile.equipped[activeShopCat] === item.id;
-        const canBuy = profile.gems >= item.price;
+        const isCons = !!item.consumable;
+        const owned = !isCons && state.owned.includes(item.id);
+        const equipped = !isCons && state.equipped[shopCat] === item.id;
+        const canBuy = state.gems >= item.price;
         return `
-          <div class="shop-item ${equipped ? 'equipped' : ''}">
-            <span class="si-badge">${item.badge}</span>
-            <div class="si-preview" style="background:${item.body || item.color || 'rgba(168,85,247,0.25)'}">${item.icon}</div>
-            <div class="si-name">${item.name}</div>
-            <div class="si-desc">${item.desc}</div>
-            <button class="si-btn ${equipped ? 'equipped' : owned ? 'owned' : ''}" data-item="${item.id}" ${!owned && !canBuy ? 'disabled' : ''}>
-              ${equipped ? '✓ Équipé' : owned ? 'Équiper' : `Débloquer • ${item.price} 💎`}
+          <div class="shop-card ${equipped ? 'equipped' : ''}">
+            <div class="sc-icon" style="background:${item.jacket || item.color || item.aura || 'rgba(168,85,247,0.22)'}">${item.icon}</div>
+            <strong style="font-size:0.9rem;">${item.name}</strong>
+            <div style="font-size:0.74rem;color:#cbd5e1;">${item.desc}</div>
+            <button class="sc-btn ${equipped ? 'equipped' : owned ? 'owned' : ''}" data-id="${item.id}" ${!owned && !canBuy ? 'disabled' : ''}>
+              ${equipped ? '✓ Équipé' : owned ? 'Équiper' : `Acheter • ${item.price} 💎`}
             </button>
           </div>
         `;
       })
       .join('');
 
-    el.shopGrid.querySelectorAll('.si-btn').forEach((btn) => {
+    el.shopGrid.querySelectorAll('.sc-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const id = btn.dataset.item;
-        const item = list.find((x) => x.id === id);
+        const item = list.find((x) => x.id === btn.dataset.id);
         if (!item) return;
-        if (profile.owned.includes(id)) {
-          profile.equipped[activeShopCat] = id;
-          window.boraAudio.playCardPick();
-        } else if (profile.gems >= item.price) {
-          profile.gems -= item.price;
-          profile.owned.push(id);
-          profile.equipped[activeShopCat] = id;
-          window.boraAudio.playFever();
+        if (item.consumable) {
+          if (state.gems >= item.price) {
+            state.gems -= item.price;
+            state[item.consumable] = (state[item.consumable] || 0) + 1;
+            window.rpgAudio.playHeal();
+          }
+        } else if (state.owned.includes(item.id)) {
+          state.equipped[shopCat] = item.id;
+          window.rpgAudio.playClick();
+        } else if (state.gems >= item.price) {
+          state.gems -= item.price;
+          state.owned.push(item.id);
+          state.equipped[shopCat] = item.id;
+          window.rpgAudio.playCapture();
         }
-        saveProfile();
+        saveState();
         renderShop();
       });
     });
   }
 
-  function renderWorkshop() {
-    refreshCurrencyHUD();
-    el.workshopGrid.innerHTML = window.WORKSHOP_UPGRADES.map((u) => {
-      const lvl = profile.talents[u.id] || 0;
-      const maxed = lvl >= u.maxLvl;
-      const cost = Math.round(u.baseCost * (1 + lvl * 0.65));
-      return `
-        <div class="shop-item ${maxed ? 'equipped' : ''}">
-          <span class="si-badge">NIV. ${lvl} / ${u.maxLvl}</span>
-          <div class="si-preview" style="background:rgba(56,189,248,0.16)">${u.icon}</div>
-          <div class="si-name">${u.name}</div>
-          <div class="si-desc">${u.desc}</div>
-          <button class="si-btn ${maxed ? 'equipped' : ''}" data-talent="${u.id}" ${maxed || profile.gems < cost ? 'disabled' : ''}>
-            ${maxed ? '✓ MAX' : `Améliorer • ${cost} 💎`}
-          </button>
-        </div>
-      `;
-    }).join('');
-
-    el.workshopGrid.querySelectorAll('.si-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.talent;
-        const u = window.WORKSHOP_UPGRADES.find((x) => x.id === id);
-        const lvl = profile.talents[id] || 0;
-        const cost = Math.round(u.baseCost * (1 + lvl * 0.65));
-        if (lvl < u.maxLvl && profile.gems >= cost) {
-          profile.gems -= cost;
-          profile.talents[id] = lvl + 1;
-          window.boraAudio.playCardPick();
-          saveProfile();
-          renderWorkshop();
-        }
-      });
-    });
+  function closeModals() {
+    el.screenTeam.classList.add('hidden');
+    el.screenQuests.classList.add('hidden');
+    el.screenShop.classList.add('hidden');
+    if (mode === 'modal') mode = 'explore';
   }
 
-  function hideAllOverlays() {
-    [el.screenTitle, el.screenDraft, el.screenShop, el.screenWorkshop, el.screenPause, el.screenEnd].forEach((s) =>
-      s.classList.add('hidden')
-    );
-  }
-
-  let prevModeBeforeModal = 'title';
-  function openModal(screen, renderFn) {
-    if (mode === 'playing') {
-      prevModeBeforeModal = 'playing';
-      mode = 'paused';
-    } else {
-      prevModeBeforeModal = mode;
-    }
-    renderFn();
-    screen.classList.remove('hidden');
-  }
-  function closeModal(screen) {
-    screen.classList.add('hidden');
-    if (prevModeBeforeModal === 'playing') mode = 'playing';
-  }
-
-  // --- Event Listeners ---
+  // --- Controls & Event Wiring ---
   window.addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase();
     keys[k] = true;
-    if ((e.code === 'Space' || e.key === 'Shift') && !e.repeat && mode === 'playing') {
-      e.preventDefault();
-      triggerDash();
-    }
-    if ((k === 'f' || k === 'e') && !e.repeat && mode === 'playing') {
-      triggerFever();
-    }
-    if (k === 'escape' || k === 'p') {
-      if (mode === 'playing') {
-        mode = 'paused';
-        const chips = Object.entries(build)
-          .filter(([, v]) => v > 0)
-          .map(([id, v]) => {
-            const c = window.SKILL_CARDS.find((x) => x.id === id);
-            return `<span class="build-chip">${c.icon} ${c.name} ×${v}</span>`;
-          });
-        el.pauseBuild.innerHTML = chips.length ? chips.join('') : '<span class="build-chip">Aucune carte encore</span>';
-        el.screenPause.classList.remove('hidden');
-      } else if (mode === 'paused' && !el.screenPause.classList.contains('hidden')) {
-        el.screenPause.classList.add('hidden');
-        mode = 'playing';
+    if ((k === 'e' || e.code === 'Space') && !e.repeat) {
+      if (mode === 'explore' && nearbyAction) {
+        e.preventDefault();
+        nearbyAction.run();
+      } else if (mode === 'dialogue') {
+        e.preventDefault();
+        const firstBtn = el.dlgActions.querySelector('button');
+        if (firstBtn) firstBtn.click();
       }
     }
+    if (k === 'escape' && mode === 'modal') closeModals();
   });
-
   window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
 
-  canvas.addEventListener('pointermove', (e) => {
-    const rect = canvas.getBoundingClientRect();
-    mouse.x = ((e.clientX - rect.left) / rect.width) * VW;
-    mouse.y = ((e.clientY - rect.top) / rect.height) * VH;
-  });
   canvas.addEventListener('pointerdown', (e) => {
-    if (e.button === 2) { triggerDash(); return; }
-    mouse.down = true;
-  });
-  window.addEventListener('pointerup', () => { mouse.down = false; });
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-  // Touch Virtual Joystick
-  el.joyZone.addEventListener('pointerdown', (e) => { joy.active = true; updateJoy(e); });
-  el.joyZone.addEventListener('pointermove', (e) => { if (joy.active) updateJoy(e); });
-  const endJoy = () => {
-    joy.active = false; joy.dx = 0; joy.dy = 0;
-    el.joyKnob.style.left = '31px'; el.joyKnob.style.top = '31px';
-  };
-  el.joyZone.addEventListener('pointerup', endJoy);
-  el.joyZone.addEventListener('pointercancel', endJoy);
-  function updateJoy(e) {
-    const r = el.joyZone.getBoundingClientRect();
-    const dx = e.clientX - (r.left + r.width / 2);
-    const dy = e.clientY - (r.top + r.height / 2);
-    const max = 32;
-    const d = Math.hypot(dx, dy) || 1;
-    const clamped = Math.min(max, d);
-    joy.dx = (dx / d) * (clamped / max);
-    joy.dy = (dy / d) * (clamped / max);
-    el.joyKnob.style.left = `${31 + joy.dx * max}px`;
-    el.joyKnob.style.top = `${31 + joy.dy * max}px`;
-  }
-  el.tDash.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerDash(); });
-  el.tFever.addEventListener('pointerdown', (e) => { e.preventDefault(); triggerFever(); });
-
-  // Buttons
-  el.btnStartRun.addEventListener('click', startRun);
-  el.btnRetry.addEventListener('click', startRun);
-  el.btnResume.addEventListener('click', () => { el.screenPause.classList.add('hidden'); mode = 'playing'; });
-  el.btnQuitRun.addEventListener('click', () => {
-    window.boraAudio.stopMusic();
-    hideAllOverlays();
-    mode = 'title';
-    el.screenTitle.classList.remove('hidden');
-  });
-  el.btnPause.addEventListener('click', () => {
-    if (mode === 'playing') {
-      mode = 'paused';
-      el.screenPause.classList.remove('hidden');
-    } else if (mode === 'paused') {
-      el.screenPause.classList.add('hidden');
-      mode = 'playing';
+    if (mode !== 'explore') return;
+    const rect = canvas.getBoundingClientRect();
+    const sx = ((e.clientX - rect.left) / rect.width) * VW;
+    const sy = ((e.clientY - rect.top) / rect.height) * VH;
+    const g = fromIso(sx, sy);
+    if (g.x >= 0 && g.y >= 0 && g.x < zone.size && g.y < zone.size) {
+      walkTarget = { x: g.x, y: g.y };
     }
   });
-  el.btnSound.addEventListener('click', () => {
-    const on = window.boraAudio.toggle();
-    el.btnSound.textContent = on ? '🔊' : '🔇';
-  });
-  el.btnAutoaim.addEventListener('click', () => {
-    autoAim = !autoAim;
-    el.btnAutoaim.textContent = autoAim ? '🎯 Auto' : '🖱️ Souris';
+
+  el.interactPill.addEventListener('click', () => { if (mode === 'explore' && nearbyAction) nearbyAction.run(); });
+  el.btnTouchAct.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (mode === 'explore' && nearbyAction) nearbyAction.run();
+    else if (mode === 'dialogue') closeDialogue();
   });
 
-  // Shop / Workshop Buttons
-  [el.btnOpenShop, el.btnTitleShop, el.btnEndShop].forEach((b) =>
-    b.addEventListener('click', () => openModal(el.screenShop, renderShop))
-  );
-  [el.btnOpenWorkshop, el.btnTitleWorkshop, el.btnEndWorkshop].forEach((b) =>
-    b.addEventListener('click', () => openModal(el.screenWorkshop, renderWorkshop))
-  );
-  el.btnCloseShop.addEventListener('click', () => closeModal(el.screenShop));
-  el.btnCloseWorkshop.addEventListener('click', () => closeModal(el.screenWorkshop));
+  document.querySelectorAll('.dp-btn').forEach((btn) => {
+    const map = { up: 'arrowup', down: 'arrowdown', left: 'arrowleft', right: 'arrowright' };
+    const k = map[btn.dataset.d];
+    btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[k] = true; });
+    const off = () => { keys[k] = false; };
+    btn.addEventListener('pointerup', off);
+    btn.addEventListener('pointerleave', off);
+    btn.addEventListener('pointercancel', off);
+  });
+
+  // Battle tool buttons
+  el.btnBEncore.addEventListener('click', triggerEncoreUltimate);
+  el.btnBSynchro.addEventListener('click', startSynchroCapture);
+  el.btnBSwitch.addEventListener('click', () => {
+    if (!battle || battle.busy || state.team.length <= 1) return;
+    const next = (battle.activeIdx + 1) % state.team.length;
+    if (state.team[next].hp > 0) {
+      battle.activeIdx = next;
+      window.rpgAudio.playClick();
+      renderBattleState(`Relais ! ${spiritDisplay(state.team[next]).name} entre en scène !`);
+    }
+  });
+  el.btnBPotion.addEventListener('click', () => {
+    if (!battle || battle.busy || state.potions <= 0) return;
+    battle.busy = true;
+    state.potions--;
+    const p = state.team[battle.activeIdx];
+    p.hp = Math.min(p.maxHp, p.hp + 25);
+    window.rpgAudio.playHeal();
+    saveState();
+    renderBattleState(`Potion d'Harmonie utilisée ! ${spiritDisplay(p).name} récupère +25 PV !`);
+    setTimeout(enemyTurn, 800);
+  });
+  el.btnBFlee.addEventListener('click', () => {
+    if (!battle || battle.busy || battle.isChampion) return;
+    window.rpgAudio.playClick();
+    closeBattle();
+  });
+
+  // Header & Modal Buttons
+  el.btnTeam.addEventListener('click', () => { if (mode === 'explore' || mode === 'modal') { closeModals(); openTeam(); } });
+  el.btnQuests.addEventListener('click', () => { if (mode === 'explore' || mode === 'modal') { closeModals(); openQuests(); } });
+  el.btnShop.addEventListener('click', () => { if (mode === 'explore' || mode === 'modal') { closeModals(); openShop(); } });
+  el.btnCloseTeam.addEventListener('click', closeModals);
+  el.btnCloseQuests.addEventListener('click', closeModals);
+  el.btnCloseShop.addEventListener('click', closeModals);
   el.btnDemoGems.addEventListener('click', () => {
-    profile.gems += 500;
-    window.boraAudio.playGem();
-    saveProfile();
+    state.gems += 500;
+    window.rpgAudio.playHeal();
+    saveState();
     renderShop();
   });
   el.shopTabs.querySelectorAll('.tab-btn').forEach((tab) => {
     tab.addEventListener('click', () => {
       el.shopTabs.querySelectorAll('.tab-btn').forEach((t) => t.classList.remove('active'));
       tab.classList.add('active');
-      activeShopCat = tab.dataset.cat;
+      shopCat = tab.dataset.cat;
       renderShop();
     });
   });
+  el.btnSound.addEventListener('click', () => {
+    const on = window.rpgAudio.toggle();
+    el.btnSound.textContent = on ? '🔊' : '🔇';
+  });
 
-  // Boot
-  loadProfile();
-  refreshCurrencyHUD();
+  // Start / Continue
+  function startAdventure(resume) {
+    window.rpgAudio.init();
+    if (resume) {
+      const saved = loadState();
+      if (saved) state = saved;
+    } else {
+      state = defaultState();
+      saveState();
+    }
+    el.screenTitle.classList.add('hidden');
+    mode = 'explore';
+    enterZone(state.zoneId, state.player);
+    showDialogue(
+      '🐋',
+      'GUIDE BORA-EXPRESS',
+      "Bienvenue à Séoul ! Explore la ville 2.5D, capture des Esprits Musicaux visibles dans le parc, personnalise ton avatar à la Boutique, puis défie SORA à l'Arène !"
+    );
+  }
+
+  el.btnNewGame.addEventListener('click', () => startAdventure(false));
+  el.btnContinue.addEventListener('click', () => startAdventure(true));
+
+  const existing = loadState();
+  if (existing) el.btnContinue.classList.remove('hidden');
+  enterZone('seoul');
+  mode = 'title';
+  window.rpgAudio.stopMusic();
   requestAnimationFrame(loop);
 })();

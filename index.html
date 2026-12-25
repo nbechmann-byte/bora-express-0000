@@ -3,182 +3,237 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BORA-EXPRESS : STARLIGHT TOUR — Roguelite Action-Musical</title>
+  <title>STARLIGHT SPIRITS — RPG d'Aventure 2.5D Isométrique</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=4" />
 </head>
 <body>
-  <div id="app-root" class="app-root">
-    <!-- Top Compact Bar -->
-    <header class="top-bar">
+  <div id="rpg-root" class="rpg-root">
+    <!-- Top Compact RPG Header -->
+    <header class="rpg-topbar">
       <div class="brand">
-        <span class="brand-icon">✦</span>
-        <span class="brand-title">BORA-EXPRESS <span class="brand-sub">STARLIGHT TOUR</span></span>
+        <span class="brand-star">✦</span>
+        <span class="brand-name">STARLIGHT SPIRITS</span>
+        <span id="hud-zone-badge" class="zone-pill">Séoul • Place Nocturne</span>
       </div>
-      <div class="top-center">
-        <div class="currency-pill" title="Gemmes Starlight gagnées en jeu">
-          <span>💎</span>
-          <strong id="hud-gems" class="mono">0</strong>
-        </div>
-        <div class="currency-pill" title="Meilleur score">
-          <span>🏆</span>
-          <strong id="hud-best" class="mono">0</strong>
-        </div>
+
+      <div class="top-stats">
+        <div class="stat-pill" title="Gemmes Starlight"><span>💎</span><strong id="hud-gems" class="mono">0</strong></div>
+        <div class="stat-pill" title="Badges de Tournée"><span>🏅</span><strong id="hud-badges" class="mono">0/2</strong></div>
+        <div class="stat-pill" title="Esprits capturés"><span>🐋</span><strong id="hud-dex" class="mono">1/8</strong></div>
       </div>
-      <div class="top-actions">
-        <button id="btn-open-shop" class="top-btn">🛍️ Avatar & Boutique</button>
-        <button id="btn-open-workshop" class="top-btn">⚡ Talents</button>
-        <button id="btn-autoaim" class="top-btn" title="Visée auto ou souris">🎯 Auto</button>
-        <button id="btn-sound" class="top-btn icon-only" title="Son">🔊</button>
-        <button id="btn-pause" class="top-btn icon-only" title="Pause">⏸</button>
+
+      <div class="top-menu">
+        <button id="btn-team" class="nav-btn">🎵 Équipe</button>
+        <button id="btn-quests" class="nav-btn">📜 Quêtes</button>
+        <button id="btn-shop" class="nav-btn nav-gold">🛍️ Avatar &amp; Boutique</button>
+        <button id="btn-sound" class="nav-btn icon-btn" title="Son">🔊</button>
       </div>
     </header>
 
-    <!-- Main 16:9 Full-Focus Arena Viewport -->
+    <!-- Main 16:9 2.5D Isometric Diorama Viewport -->
     <main class="viewport-wrap">
-      <canvas id="game-canvas" width="960" height="540" aria-label="Arène de jeu Bora-Express"></canvas>
+      <canvas id="iso-canvas" width="960" height="540" aria-label="Monde 2.5D Isométrique Starlight Spirits"></canvas>
+
+      <!-- Floating Interaction Prompt -->
+      <button id="interact-pill" class="interact-pill hidden">✦ Interagir [E]</button>
+
+      <!-- Bottom RPG Dialogue Box -->
+      <div id="dialogue-overlay" class="dialogue-bar hidden">
+        <div id="dlg-portrait" class="dlg-portrait">🎧</div>
+        <div class="dlg-body">
+          <div id="dlg-speaker" class="dlg-speaker">MIN-JI</div>
+          <p id="dlg-text" class="dlg-text"></p>
+          <div id="dlg-actions" class="dlg-actions"></div>
+        </div>
+      </div>
 
       <!-- TITLE SCREEN -->
       <div id="screen-title" class="overlay">
-        <div class="modal-box title-box">
-          <div class="pill-tag">ROGUELITE ACTION-MUSICAL • 5 VILLES &amp; 5 BOSS</div>
-          <h1 class="hero-title">
-            <span class="grad-title">BORA-EXPRESS</span>
-            <span class="hero-sub">STARLIGHT TOUR</span>
+        <div class="rpg-card title-card">
+          <div class="badge-tag">RPG D'AVENTURE 2.5D ISOMÉTRIQUE • CAPTURE &amp; SYNERGIES</div>
+          <h1 class="title-logo">
+            <span class="grad-title">STARLIGHT SPIRITS</span>
+            <span class="sub-logo">LES CHRONIQUES DU BORA-EXPRESS</span>
           </h1>
-          <p class="hero-desc">
-            Affronte des vagues d'Ombres dans un train de nuit cosmique, choisis des <strong>cartes de pouvoirs synergiques</strong> entre chaque wagon, déchaîne le mode <strong>ENCORE FEVER</strong> et personnalise ton <strong>avatar, lightstick et familier</strong> !
+          <p class="title-desc">
+            Explore des quartiers nocturnes en <strong>diorama 2.5D isométrique</strong> (Séoul &amp; Tokyo), lie-toi d'amitié avec des <strong>Esprits Musicaux visibles sur la carte</strong>, déclenche des <strong>Accords Duo</strong> en combat tactique et personnalise ton avatar !
           </p>
-
-          <div class="keys-row">
-            <div class="key-chip"><kbd>ZQSD</kbd>/<kbd>Flèches</kbd> Bouger</div>
-            <div class="key-chip"><kbd>Espace</kbd>/<kbd>Shift</kbd> Dash invincible</div>
-            <div class="key-chip"><kbd>F</kbd>/<kbd>E</kbd> Encore Fever</div>
-            <div class="key-chip"><kbd>Souris</kbd> ou <strong>Auto-Aim</strong></div>
+          <div class="ctrl-row">
+            <span class="ctrl-tag"><kbd>ZQSD</kbd>/<kbd>Flèches</kbd> ou <strong>Clic</strong> Marcher</span>
+            <span class="ctrl-tag"><kbd>E</kbd>/<kbd>Espace</kbd> Parler / Interagir</span>
+            <span class="ctrl-tag"><strong>Sync 52 Hz</strong> Capturer des Esprits</span>
           </div>
-
-          <div class="cta-row">
-            <button id="btn-start-run" class="btn-main btn-xl">▶ LANCER UNE RUN</button>
-            <button id="btn-title-shop" class="btn-sec">🛍️ Boutique &amp; Avatar</button>
-            <button id="btn-title-workshop" class="btn-sec">⚡ Talents permanents</button>
+          <div class="btn-row">
+            <button id="btn-new-game" class="btn-primary btn-lg">✦ Commencer l'aventure</button>
+            <button id="btn-continue" class="btn-secondary btn-lg hidden">↻ Continuer</button>
           </div>
         </div>
       </div>
 
-      <!-- ROGUELITE 3-CARD SKILL DRAFT OVERLAY -->
-      <div id="screen-draft" class="overlay hidden">
-        <div class="modal-box draft-box">
-          <div class="pill-tag tag-gold">✦ WAGON NETTOYÉ — CHOISIS TON POUVOIR ✦</div>
-          <h2 id="draft-heading" class="modal-title">Amélioration de Tournée</h2>
-          <p id="draft-sub" class="modal-sub">Choisis 1 carte pour créer des synergies dévastatrices :</p>
-          <div id="draft-cards" class="draft-cards"></div>
+      <!-- TURN-BASED RPG BATTLE SCREEN -->
+      <div id="screen-battle" class="overlay battle-overlay hidden">
+        <div class="battle-stage">
+          <div class="battle-top">
+            <div id="battle-banner" class="battle-banner">RENCONTRE SAUVAGE • SÉOUL</div>
+            <div class="harmony-wrap">
+              <span>HARMONIE ENCORE</span>
+              <div class="harmony-track"><div id="b-encore-fill" class="harmony-fill" style="width:0%"></div></div>
+              <strong id="b-encore-pct" class="mono">0%</strong>
+            </div>
+          </div>
+
+          <!-- Visual Battle Arena (Enemy vs Player + Spirit) -->
+          <div class="battle-arena">
+            <!-- Player Side -->
+            <div class="combatant-box player-side">
+              <div class="c-visual" id="b-player-visual"></div>
+              <div class="c-hud">
+                <div class="c-name-row">
+                  <strong id="b-p-name">Baleine 52 Hz</strong>
+                  <span id="b-p-type" class="type-badge">Cosmique</span>
+                  <span id="b-p-lvl" class="mono lvl-tag">Niv. 3</span>
+                </div>
+                <div class="hp-bar"><div id="b-p-hp-fill" class="hp-fill hp-green"></div></div>
+                <div class="hp-text mono" id="b-p-hp-text">34 / 34 PV</div>
+                <div class="xp-bar"><div id="b-p-xp-fill" class="xp-fill"></div></div>
+              </div>
+            </div>
+
+            <!-- Center FX / Rhythm Timing / Synchro Capture Widget -->
+            <div class="battle-center-fx">
+              <div id="b-duo-badge" class="duo-badge hidden">✦ ACCORD DUO +30% !</div>
+              <div id="timing-widget" class="timing-widget hidden">
+                <div class="tw-label">APPUIE [ESPACE] OU CLIQUE POUR CRITIQUE !</div>
+                <div class="tw-bar">
+                  <div class="tw-sweet"></div>
+                  <div id="tw-needle" class="tw-needle"></div>
+                </div>
+                <button id="btn-timing-hit" class="btn-primary btn-sm">⚡ FRAPPER EN RYTHME</button>
+              </div>
+              <div id="synchro-widget" class="synchro-widget hidden">
+                <div class="tw-label">SYNCHRONISATION 52 HZ — CLIQUE DANS LE CERCLE DORÉ !</div>
+                <div class="sync-rings" id="btn-sync-tap">
+                  <div class="sync-target"></div>
+                  <div id="sync-moving" class="sync-moving"></div>
+                  <span>🎵</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Enemy Side -->
+            <div class="combatant-box enemy-side">
+              <div class="c-visual" id="b-enemy-visual"></div>
+              <div class="c-hud">
+                <div class="c-name-row">
+                  <strong id="b-e-name">Renard Néon</strong>
+                  <span id="b-e-type" class="type-badge">Électro</span>
+                  <span id="b-e-lvl" class="mono lvl-tag">Niv. 3</span>
+                </div>
+                <div class="hp-bar"><div id="b-e-hp-fill" class="hp-fill hp-pink"></div></div>
+                <div class="hp-text mono" id="b-e-hp-text">30 / 30 PV</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Battle Log & Action Menu -->
+          <div class="battle-footer">
+            <div id="b-log" class="b-log">Un Esprit Musical sauvage apparaît dans la nuit de Séoul !</div>
+            <div id="b-moves" class="b-moves"></div>
+            <div class="b-tools">
+              <button id="btn-b-encore" class="tool-btn tool-gold" disabled>✦ ENCORE (0%)</button>
+              <button id="btn-b-synchro" class="tool-btn tool-cyan">🎵 SYNCHRO</button>
+              <button id="btn-b-switch" class="tool-btn">🔄 RELAIS</button>
+              <button id="btn-b-potion" class="tool-btn">💖 SOIN (<span id="b-potions">2</span>)</button>
+              <button id="btn-b-flee" class="tool-btn">🏃 FUIR</button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- SHOP & AVATAR CUSTOMIZER OVERLAY -->
-      <div id="screen-shop" class="overlay hidden">
-        <div class="modal-box wide-box">
-          <div class="modal-head">
+      <!-- TEAM & SPIRITDEX MODAL -->
+      <div id="screen-team" class="overlay hidden">
+        <div class="rpg-card wide-card">
+          <div class="card-head">
             <div>
-              <div class="pill-tag">BOUTIQUE COSMÉTIQUE &amp; PERSONNALISATION</div>
-              <h2 class="modal-title">Avatar, Lightsticks &amp; Familiers</h2>
+              <div class="badge-tag">MON ÉQUIPE &amp; SPIRITDEX</div>
+              <h2 class="card-title">Esprits Musicaux</h2>
             </div>
-            <div class="shop-head-right">
-              <div class="currency-pill"><span>💎</span><strong id="shop-gems" class="mono">0</strong></div>
-              <button id="btn-demo-gems" class="top-btn" title="Mode démo : tester la boutique">+500 💎 (Démo)</button>
-              <button id="btn-close-shop" class="top-btn icon-only">✕</button>
+            <button id="btn-close-team" class="nav-btn icon-btn">✕</button>
+          </div>
+          <p class="card-sub">Clique sur un Esprit pour le placer en <strong>Leader</strong> (il te suit physiquement sur la carte !).</p>
+          <div id="team-grid" class="team-grid"></div>
+          <div class="section-sep">Spiritdex Découvert (<span id="dex-progress">1/8</span>)</div>
+          <div id="dex-grid" class="dex-grid"></div>
+        </div>
+      </div>
+
+      <!-- QUESTS MODAL -->
+      <div id="screen-quests" class="overlay hidden">
+        <div class="rpg-card wide-card">
+          <div class="card-head">
+            <div>
+              <div class="badge-tag tag-cyan">JOURNAL DE TOURNÉE</div>
+              <h2 class="card-title">Quêtes &amp; Objectifs</h2>
+            </div>
+            <button id="btn-close-quests" class="nav-btn icon-btn">✕</button>
+          </div>
+          <div id="quests-list" class="quests-list"></div>
+        </div>
+      </div>
+
+      <!-- AVATAR & COSMETIC SHOP MODAL -->
+      <div id="screen-shop" class="overlay hidden">
+        <div class="rpg-card wide-card">
+          <div class="card-head">
+            <div>
+              <div class="badge-tag tag-gold">BOUTIQUE COSMÉTIQUE &amp; AVATAR</div>
+              <h2 class="card-title">Tenues, Coiffures, Skins &amp; Objets</h2>
+            </div>
+            <div class="shop-right">
+              <div class="stat-pill"><span>💎</span><strong id="shop-gems" class="mono">0</strong></div>
+              <button id="btn-demo-gems" class="nav-btn">+500 💎 (Démo)</button>
+              <button id="btn-close-shop" class="nav-btn icon-btn">✕</button>
             </div>
           </div>
-          <div class="shop-tabs" id="shop-tabs">
-            <button class="tab-btn active" data-cat="avatars">👤 Avatars</button>
-            <button class="tab-btn" data-cat="weapons">🎤 Lightsticks</button>
-            <button class="tab-btn" data-cat="pets">🐋 Familiers</button>
-            <button class="tab-btn" data-cat="trails">✨ Traînées Dash</button>
+          <div id="shop-tabs" class="shop-tabs">
+            <button class="tab-btn active" data-cat="outfits">🧥 Tenues Avatar</button>
+            <button class="tab-btn" data-cat="hairs">💇 Coiffures</button>
+            <button class="tab-btn" data-cat="skins">✨ Skins d'Esprits</button>
+            <button class="tab-btn" data-cat="items">🎒 Objets RPG</button>
           </div>
           <div id="shop-grid" class="shop-grid"></div>
         </div>
       </div>
 
-      <!-- META-UPGRADES WORKSHOP OVERLAY -->
-      <div id="screen-workshop" class="overlay hidden">
-        <div class="modal-box wide-box">
-          <div class="modal-head">
-            <div>
-              <div class="pill-tag tag-cyan">ATELIER DU TRAIN • PROGRESSION PERMANENTE</div>
-              <h2 class="modal-title">Talents Permanents</h2>
-            </div>
-            <div class="shop-head-right">
-              <div class="currency-pill"><span>💎</span><strong id="workshop-gems" class="mono">0</strong></div>
-              <button id="btn-close-workshop" class="top-btn icon-only">✕</button>
-            </div>
+      <!-- Mobile Touch Pad -->
+      <div id="touch-pad" class="touch-pad">
+        <div class="dpad">
+          <button class="dp-btn" data-d="up">▲</button>
+          <div class="dp-mid">
+            <button class="dp-btn" data-d="left">◀</button>
+            <button class="dp-btn" data-d="right">▶</button>
           </div>
-          <p class="modal-sub" style="text-align:left;margin-bottom:12px;">
-            Ces améliorations restent actives pour toutes tes futures runs !
-          </p>
-          <div id="workshop-grid" class="workshop-grid"></div>
+          <button class="dp-btn" data-d="down">▼</button>
         </div>
-      </div>
-
-      <!-- PAUSE OVERLAY -->
-      <div id="screen-pause" class="overlay hidden">
-        <div class="modal-box compact-box">
-          <div class="pill-tag">PAUSE</div>
-          <h2 class="modal-title">Run en pause</h2>
-          <div id="pause-build" class="pause-build"></div>
-          <div class="cta-row">
-            <button id="btn-resume" class="btn-main">▶ REPRENDRE</button>
-            <button id="btn-quit-run" class="btn-sec">↺ ABANDONNER LA RUN</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- RUN END (GAME OVER / VICTORY) OVERLAY -->
-      <div id="screen-end" class="overlay hidden">
-        <div class="modal-box compact-box">
-          <div id="end-tag" class="pill-tag tag-gold">FIN DE RUN</div>
-          <h2 id="end-title" class="modal-title">Tournée Terminée !</h2>
-          <p id="end-sub" class="modal-sub"></p>
-          <div class="end-stats">
-            <div class="es-card"><span>SCORE</span><strong id="end-score" class="mono">0</strong></div>
-            <div class="es-card"><span>GEMMES</span><strong id="end-gems" class="mono" style="color:#38bdf8;">+0 💎</strong></div>
-            <div class="es-card"><span>RANG</span><strong id="end-rank" class="mono" style="color:#fbbf24;">A</strong></div>
-          </div>
-          <div class="cta-row">
-            <button id="btn-retry" class="btn-main">▶ REJOUER</button>
-            <button id="btn-end-shop" class="btn-sec">🛍️ Boutique</button>
-            <button id="btn-end-workshop" class="btn-sec">⚡ Talents</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Mobile Touch Controls -->
-      <div id="touch-ui" class="touch-ui">
-        <div id="joy-zone" class="joy-zone">
-          <div id="joy-knob" class="joy-knob"></div>
-        </div>
-        <div class="touch-btns">
-          <button id="t-fever" class="t-circle t-fever">★</button>
-          <button id="t-dash" class="t-circle t-dash">⚡</button>
-        </div>
+        <button id="btn-touch-act" class="act-circle">✦</button>
       </div>
     </main>
 
     <!-- Bottom Legend -->
-    <footer class="bottom-bar">
-      <span><strong>ZQSD / Flèches</strong> Bouger</span>
+    <footer class="rpg-footer">
+      <span><strong>ZQSD / Flèches / Clic</strong> Explorer la ville 2.5D</span>
       <span>•</span>
-      <span><strong>Espace / Shift</strong> Dash invincible (Esquive Parfaite = Ralenti !)</span>
+      <span><strong>E / Espace</strong> Parler aux PNJ, Soigner, Défier l'Arène ou Prendre le Train</span>
       <span>•</span>
-      <span><strong>F / E</strong> Activer ENCORE FEVER</span>
-      <span>•</span>
-      <span><strong>Clic / Auto-Aim</strong> Tirer</span>
+      <span>Approche les <strong>Esprits sauvages</strong> dans le parc pour les synchroniser !</span>
     </footer>
   </div>
 
-  <script src="audio.js"></script>
-  <script src="data.js"></script>
-  <script src="game.js"></script>
+  <script src="audio.js?v=4"></script>
+  <script src="rpg_data.js?v=4"></script>
+  <script src="game.js?v=4"></script>
 </body>
 </html>
