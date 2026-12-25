@@ -1,4 +1,4 @@
-// STARLIGHT SPIRITS — 2.5D Isometric Pokémon-Like RPG Data
+// STARLIGHT SPIRITS 3D — Full Pokémon-Scale Multi-District World & RPG Data
 
 window.TYPE_CHART = {
   Cosmique: { strong: ['Ombre', 'Rap'], color: '#c084fc' },
@@ -125,116 +125,178 @@ window.RPG_SHOP = {
 };
 
 window.QUESTS = [
-  { id: 'q_capture', title: 'Premier Lien Musical', desc: 'Capture au moins 1 Esprit sauvage dans le parc de Séoul.', reward: 100 },
-  { id: 'q_seoul_badge', title: 'Badge de Séoul', desc: 'Défie et bats SORA, la Championne de l’Arène de Séoul.', reward: 200 },
-  { id: 'q_tokyo_trip', title: 'En Route vers Tokyo', desc: 'Prends le Bora-Express sur le quai de Séoul pour rejoindre Tokyo.', reward: 120 },
-  { id: 'q_tokyo_badge', title: 'Badge de Tokyo', desc: 'Bats KENJI, le Champion de l’Arène Néon de Tokyo !', reward: 300 }
+  { id: 'q_capture', title: 'Premier Lien Musical', desc: 'Capture au moins 1 Esprit sauvage dans le Parc des Cerisiers.', reward: 100 },
+  { id: 'q_river', title: 'Traversée de la Rivière Han', desc: 'Explore la rive Est de Séoul en traversant un pont en bois.', reward: 90 },
+  { id: 'q_seoul_badge', title: 'Badge de Séoul', desc: 'Rejoins l’Esplanade Nord-Est et bats SORA à l’Arène de Séoul.', reward: 220 },
+  { id: 'q_tokyo_trip', title: 'En Route vers Tokyo', desc: 'Prends le Bora-Express à la Gare Centrale (Nord-Ouest) vers Tokyo.', reward: 140 },
+  { id: 'q_tokyo_badge', title: 'Badge de Tokyo', desc: 'Bats KENJI, le Champion de l’Arène Néon de Tokyo !', reward: 320 }
 ];
 
-// 2 Isometric 2.5D City Maps (11x11 grids)
+// =========================================================================
+// POKÉMON-SCALE SEAMLESS 3D REGIONS (48x48 SEOUL & 36x36 TOKYO)
+// =========================================================================
 window.ZONES = {
   seoul: {
     id: 'seoul',
-    name: 'Séoul • Place Nocturne',
-    skyTop: '#0b0622',
-    skyBot: '#21104a',
-    tileA: '#1d153b',
-    tileB: '#231945',
-    parkTile: '#14293a',
-    pathTile: '#2d2354',
-    accent: '#f472b6',
-    weather: 'petals',
-    size: 11,
-    spawn: { x: 5, y: 8 },
-    // Buildings (extruded 2.5D diorama blocks!)
+    name: 'Séoul • Région Nocturne',
+    size: 48,
+    spawn: { x: 14, y: 34 },
+    // Distinct Districts shown dynamically in HUD as you walk!
+    districts: [
+      { name: 'RUE DU CAFÉ', x1: 0, y1: 26, x2: 24, y2: 48 },
+      { name: 'PARC DES CERISIERS', x1: 12, y1: 14, x2: 31, y2: 30 },
+      { name: 'RIVIÈRE HAN', x1: 31, y1: 12, x2: 48, y2: 48 },
+      { name: 'GARE & QUARTIER NÉON', x1: 0, y1: 0, x2: 24, y2: 26 },
+      { name: 'ESPLANADE DE L’ARÈNE', x1: 24, y1: 0, x2: 48, y2: 14 }
+    ],
+    // River running north-south on East side (with 2 walkable wooden bridges!)
+    river: { x: 35, w: 3.4, bridges: [21, 37] },
+    // Major paved avenues
+    roads: [
+      { x: 12, y: 2, w: 3.2, h: 44 }, // Main North-South Avenue
+      { x: 2, y: 31, w: 42, h: 3.2 }, // South Boulevard (Café -> River)
+      { x: 12, y: 12, w: 32, h: 3.0 } // North Boulevard (Station -> Arena)
+    ],
+    // Lush park lawns
+    parks: [
+      { x: 17, y: 17, w: 14, h: 12 }, // Central Cherry Blossom Park
+      { x: 39, y: 16, w: 7, h: 27 }   // Eastern Han Riverside Meadow
+    ],
+    // Rich varied 3D buildings across all 5 districts
     buildings: [
-      { x: 1, y: 1, w: 2, h: 2, height: 54, wall: '#311b5e', roof: '#c084fc', label: '☕ Café Starlight', interact: 'heal' },
-      { x: 4, y: 0, w: 3, h: 1, height: 42, wall: '#3b1764', roof: '#a855f7', label: '🚆 Quai Bora-Express', interact: 'train_tokyo' },
-      { x: 8, y: 1, w: 2, h: 2, height: 64, wall: '#4a154b', roof: '#f472b6', label: '🏟️ Arène de Séoul', interact: 'arena_seoul' },
-      { x: 1, y: 7, w: 2, h: 2, height: 46, wall: '#1e2959', roof: '#fbbf24', label: '🛍️ Boutique Mode', interact: 'shop' }
+      // South-West: Café & Shopping Street
+      { x: 5, y: 35, w: 4, h: 3.2, style: 'cafe', label: '☕ Café Starlight', interact: 'heal' },
+      { x: 5, y: 24, w: 3.8, h: 3.0, style: 'hanok', label: '🛍️ Boutique Mode', interact: 'shop' },
+      { x: 17, y: 36, w: 3.6, h: 3.0, style: 'studio', label: '🎧 Studio Bora', interact: 'heal' },
+      { x: 24, y: 36, w: 3.6, h: 2.8, style: 'hanok', label: '🏮 Maison Hanok' },
+      { x: 5, y: 41, w: 3.8, h: 2.8, style: 'brick', label: '🥐 Boulangerie' },
+      // North-West: Station & Cyber-Neon Alley
+      { x: 4, y: 5, w: 5.5, h: 3.2, style: 'station', label: '🚆 Gare Bora-Express', interact: 'train_tokyo' },
+      { x: 4, y: 15, w: 4.0, h: 3.0, style: 'neon', label: '🕹️ Arcade Néon' },
+      { x: 17, y: 5, w: 3.8, h: 2.8, style: 'neon', label: '💿 Disquaire 52Hz' },
+      // North-East: Grand Seoul Arena Esplanade
+      { x: 36, y: 4, w: 6.2, h: 4.5, style: 'arena', label: '🏟️ Arène de Séoul', interact: 'arena_seoul' },
+      // East Riverside Tea House
+      { x: 41, y: 28, w: 3.6, h: 3.0, style: 'hanok', label: '🍵 Pavillon Han', interact: 'heal' }
     ],
     props: [
-      { x: 5, y: 5, type: 'fountain' },
-      { x: 3, y: 4, type: 'tree' },
-      { x: 7, y: 4, type: 'tree' },
-      { x: 8, y: 7, type: 'tree' },
-      { x: 4, y: 8, type: 'lamp' },
-      { x: 7, y: 6, type: 'lamp' },
-      { x: 3, y: 2, type: 'heal_pillar', interact: 'heal' }
+      // Central Park Fountain & Trees
+      { x: 24, y: 23, type: 'fountain' },
+      { x: 19, y: 19, type: 'tree' }, { x: 28, y: 19, type: 'tree' },
+      { x: 19, y: 27, type: 'tree' }, { x: 28, y: 27, type: 'tree' },
+      { x: 24, y: 18, type: 'tree' }, { x: 24, y: 28, type: 'tree' },
+      // Street & Café Sakura trees
+      { x: 10, y: 39, type: 'tree' }, { x: 21, y: 41, type: 'tree' },
+      { x: 10, y: 19, type: 'tree' }, { x: 30, y: 7, type: 'tree' },
+      // Eastern Riverside Grove
+      { x: 41, y: 19, type: 'tree' }, { x: 43, y: 24, type: 'tree' },
+      { x: 41, y: 35, type: 'tree' }, { x: 44, y: 40, type: 'tree' },
+      // Benches
+      { x: 21.5, y: 22.5, type: 'bench' }, { x: 26.5, y: 22.5, type: 'bench' },
+      { x: 15.5, y: 34, type: 'bench' }, { x: 39.5, y: 21, type: 'bench' },
+      // Warm Streetlamps along avenues
+      { x: 10.5, y: 34, type: 'lamp' }, { x: 15.5, y: 30, type: 'lamp' },
+      { x: 10.5, y: 22, type: 'lamp' }, { x: 10.5, y: 11, type: 'lamp' },
+      { x: 24, y: 11, type: 'lamp' }, { x: 33, y: 11, type: 'lamp' },
+      { x: 33, y: 21, type: 'lamp' }, { x: 33, y: 37, type: 'lamp' },
+      { x: 29, y: 30, type: 'lamp' },
+      // Heal Pillars
+      { x: 10, y: 36, type: 'heal_pillar', interact: 'heal' },
+      { x: 33, y: 8, type: 'heal_pillar', interact: 'heal' }
     ],
     npcs: [
-      {
-        id: 'npc_minji', x: 3, y: 6, icon: '🎀', name: 'MIN-JI (HABITANTE)',
-        text: "Bienvenue à Séoul ! Les Esprits Musicaux se promènent librement dans le parc. Approche-les pour les synchroniser, puis va défier SORA à l'Arène !"
-      },
-      {
-        id: 'npc_joon', x: 6, y: 7, icon: '🎸', name: 'JOON (MUSICIEN)',
-        text: "Astuce de pro : en combat, si tu utilises une attaque d'un type différent du tour précédent, tu déclenches un ACCORD DUO (+30% de dégâts) !"
-      }
+      { id: 'npc_minji', x: 11, y: 33, icon: '🎀', name: 'MIN-JI (GUIDE)',
+        text: "Bienvenue à Séoul ! Utilise SHIFT pour sprinter et la molette pour zoomer. Explore le Parc des Cerisiers à l'Est, traverse la Rivière Han, puis monte vers l'Arène au Nord-Est !" },
+      { id: 'npc_joon', x: 21, y: 25, icon: '🎸', name: 'JOON (MUSICIEN)',
+        text: "Dans ce grand parc, chaque quartier attire des Esprits différents : Smeraldo et Chat Synthé ici, Renards Néon près du quartier Nord, et des Esprits rares de l'autre côté de la rivière !" },
+      { id: 'npc_yuna', x: 32, y: 22, icon: '🌉', name: 'YUNA (RIVIÈRE HAN)',
+        text: "Traverse le pont en bois ! Des Loups Bassline et des Baleines 52 Hz apparaissent sur la prairie de la rive Est." },
+      { id: 'npc_kai', x: 32, y: 10, icon: '🏟️', name: 'KAI (FAN DE SCÈNE)',
+        text: "SORA, la Championne de Séoul, t'attend juste là dans le grand stade ! Pense à soigner ton équipe à la borne verte avant d'entrer." }
     ],
     wildSpawns: [
-      { species: 'fox', lvl: 2, x: 8, y: 5 },
-      { species: 'smeraldo', lvl: 2, x: 6, y: 3 },
-      { species: 'cat', lvl: 3, x: 9, y: 8 },
-      { species: 'owl', lvl: 3, x: 4, y: 3 }
+      // Central Park (Low lvl 2-3)
+      { species: 'smeraldo', lvl: 2, x: 21, y: 20 },
+      { species: 'cat', lvl: 2, x: 27, y: 25 },
+      { species: 'smeraldo', lvl: 3, x: 26, y: 20 },
+      { species: 'cat', lvl: 3, x: 20, y: 26 },
+      // North-West Neon Alley (Mid lvl 3-4)
+      { species: 'fox', lvl: 3, x: 9, y: 16 },
+      { species: 'owl', lvl: 3, x: 19, y: 10 },
+      { species: 'fox', lvl: 4, x: 8, y: 10 },
+      // East Han Riverside Meadow (Strong lvl 4-5)
+      { species: 'wolf', lvl: 4, x: 42, y: 22 },
+      { species: 'whale', lvl: 4, x: 41, y: 33 },
+      { species: 'owl', lvl: 4, x: 43, y: 39 },
+      { species: 'phoenix', lvl: 5, x: 44, y: 18 }
     ],
     champion: {
       id: 'champ_seoul',
       name: 'SORA — Championne de Séoul',
       badge: 'Badge de Séoul',
-      intro: "« Montre-moi l'harmonie de ton équipe ! Si tu me bats, le quai du Bora-Express vers Tokyo s'ouvrira ! »",
+      intro: "« Bravo d'avoir traversé Séoul ! Montre-moi la puissance de tes Accords Duo pour gagner le Badge de Séoul et ouvrir le Bora-Express vers Tokyo ! »",
       team: [
-        { species: 'smeraldo', lvl: 3 },
-        { species: 'fox', lvl: 4 }
+        { species: 'smeraldo', lvl: 4 },
+        { species: 'fox', lvl: 5 }
       ]
     }
   },
+
   tokyo: {
     id: 'tokyo',
     name: 'Tokyo • Sanctuaire Néon',
-    skyTop: '#08051c',
-    skyBot: '#2e1233',
-    tileA: '#1c1230',
-    tileB: '#24163d',
-    parkTile: '#182538',
-    pathTile: '#33204a',
-    accent: '#fbbf24',
-    weather: 'rain',
-    size: 11,
-    spawn: { x: 5, y: 2 },
+    size: 36,
+    spawn: { x: 10, y: 9 },
+    districts: [
+      { name: 'GARE DE TOKYO', x1: 0, y1: 0, x2: 20, y2: 14 },
+      { name: 'RUE SHIBUYA NÉON', x1: 0, y1: 14, x2: 20, y2: 36 },
+      { name: 'SANCTUAIRE SAKURA', x1: 20, y1: 0, x2: 36, y2: 36 }
+    ],
+    river: { x: 20, w: 3.0, bridges: [12, 26] },
+    roads: [
+      { x: 10, y: 4, w: 3.2, h: 28 },
+      { x: 4, y: 12, w: 28, h: 3.0 },
+      { x: 4, y: 26, w: 28, h: 3.0 }
+    ],
+    parks: [
+      { x: 24, y: 6, w: 10, h: 17 }
+    ],
     buildings: [
-      { x: 4, y: 0, w: 3, h: 1, height: 42, wall: '#3b1764', roof: '#38bdf8', label: '🚆 Retour Séoul', interact: 'train_seoul' },
-      { x: 8, y: 7, w: 2, h: 2, height: 68, wall: '#5c240a', roof: '#fbbf24', label: '🏟️ Arène de Tokyo', interact: 'arena_tokyo' },
-      { x: 1, y: 2, w: 2, h: 2, height: 50, wall: '#1d2d50', roof: '#38bdf8', label: '☕ Café Néon', interact: 'heal' }
+      { x: 4, y: 4, w: 5.2, h: 3.0, style: 'station', label: '🚆 Retour Séoul', interact: 'train_seoul' },
+      { x: 4, y: 17, w: 4.0, h: 3.0, style: 'cafe', label: '☕ Café Néon', interact: 'heal' },
+      { x: 4, y: 29, w: 4.0, h: 3.0, style: 'neon', label: '🛍️ Boutique Shibuya', interact: 'shop' },
+      { x: 14, y: 18, w: 3.6, h: 2.8, style: 'neon', label: '🎤 Karaoké Starlight' },
+      { x: 26, y: 28, w: 6.0, h: 4.2, style: 'arena', label: '🏟️ Arène de Tokyo', interact: 'arena_tokyo' }
     ],
     props: [
-      { x: 5, y: 5, type: 'fountain' },
-      { x: 2, y: 6, type: 'tree' },
-      { x: 7, y: 3, type: 'tree' },
-      { x: 4, y: 7, type: 'lamp' },
-      { x: 7, y: 6, type: 'lamp' },
-      { x: 3, y: 3, type: 'heal_pillar', interact: 'heal' }
+      { x: 29, y: 14, type: 'fountain' },
+      { x: 26, y: 9, type: 'tree' }, { x: 32, y: 9, type: 'tree' },
+      { x: 26, y: 19, type: 'tree' }, { x: 32, y: 19, type: 'tree' },
+      { x: 15, y: 29, type: 'tree' },
+      { x: 9, y: 12, type: 'lamp' }, { x: 9, y: 25, type: 'lamp' },
+      { x: 18, y: 12, type: 'lamp' }, { x: 24, y: 26, type: 'lamp' },
+      { x: 24, y: 24, type: 'heal_pillar', interact: 'heal' }
     ],
     npcs: [
-      {
-        id: 'npc_haru', x: 4, y: 4, icon: '🕶️', name: 'HARU (STYLISTE TOKYO)',
-        text: "Tokyo regorge d'Esprits rares comme le Phénix Doré et le Dragon Starlight ! N'oublie pas que tes Esprits évoluent dès le Niveau 5 !"
-      }
+      { id: 'npc_haru', x: 12, y: 14, icon: '🕶️', name: 'HARU (STYLISTE TOKYO)',
+        text: "Bienvenue à Tokyo ! Traverse les ponts vers le Sanctuaire Sakura à l'Est pour capturer des Phénix Dorés et des Dragons Starlight !" }
     ],
     wildSpawns: [
-      { species: 'wolf', lvl: 4, x: 2, y: 8 },
-      { species: 'phoenix', lvl: 5, x: 8, y: 4 },
-      { species: 'dragon', lvl: 5, x: 6, y: 8 },
-      { species: 'fox', lvl: 4, x: 3, y: 5 }
+      { species: 'wolf', lvl: 5, x: 15, y: 23 },
+      { species: 'fox', lvl: 5, x: 8, y: 22 },
+      { species: 'phoenix', lvl: 6, x: 27, y: 11 },
+      { species: 'dragon', lvl: 6, x: 31, y: 17 },
+      { species: 'owl', lvl: 5, x: 28, y: 21 }
     ],
     champion: {
       id: 'champ_tokyo',
       name: 'KENJI — Champion de Tokyo',
       badge: 'Badge de Tokyo',
-      intro: "« Bienvenue à Tokyo ! Prépare-toi à affronter mon Phénix Doré et mon Dragon Starlight ! »",
+      intro: "« Tu as atteint le sommet de Tokyo ! Prépare-toi à affronter mon équipe légendaire ! »",
       team: [
-        { species: 'wolf', lvl: 5 },
-        { species: 'phoenix', lvl: 6 }
+        { species: 'wolf', lvl: 6 },
+        { species: 'phoenix', lvl: 7 },
+        { species: 'dragon', lvl: 7 }
       ]
     }
   }

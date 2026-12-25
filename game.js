@@ -1,7 +1,7 @@
 // STARLIGHT SPIRITS 3D — Main RPG Controller + Three.js 3D Isometric World
 import { StarlightScene3D } from './scene3d.js';
 
-const SAVE_KEY = 'starlight_spirits_3d_rpg_v1';
+const SAVE_KEY = 'starlight_spirits_3d_rpg_v2';
 const threeMount = document.getElementById('three-mount');
 const hudCanvas = document.getElementById('hud-canvas');
 const hudCtx = hudCanvas.getContext('2d');
@@ -104,7 +104,7 @@ function spiritDisplay(s) {
 
 const defaultState = () => ({
   zoneId: 'seoul',
-  player: { x: 5.0, y: 7.0 },
+  player: { x: 14.0, y: 34.0 },
   gems: 150,
   potions: 3,
   syncBoosts: 1,
@@ -141,12 +141,20 @@ function getEquipped(cat) {
 let mode = 'title';
 let zone = window.ZONES.seoul;
 let wildEntities = [];
-let companionPos = { x: 4.1, y: 7.2 };
+let companionPos = { x: 13.0, y: 34.4 };
 let walkTarget = null;
 let nearbyAction = null;
 let playerAngle = 0.6;
+let currentDistrict = '';
+let districtToastTimer = 0;
 let tick = 0;
 const keys = {};
+
+function getDistrictName(px, py) {
+  if (!zone.districts) return zone.name;
+  const d = zone.districts.find((r) => px >= r.x1 && px <= r.x2 && py >= r.y1 && py <= r.y2);
+  return d ? d.name : zone.name;
+}
 
 function enterZone(zoneId, customSpawn = null) {
   state.zoneId = zoneId;
@@ -176,13 +184,20 @@ function enterZone(zoneId, customSpawn = null) {
 }
 
 function isBlocked(gx, gy) {
-  if (gx < 0.5 || gy < 0.6 || gx > zone.size - 0.6 || gy > zone.size - 0.6) return true;
+  if (gx < 1.2 || gy < 3.4 || gx > zone.size - 1.2 || gy > zone.size - 1.2) return true;
+  // River collision (passable ONLY on wooden bridges!)
+  if (zone.river) {
+    const rv = zone.river;
+    if (gx > rv.x - 0.25 && gx < rv.x + rv.w + 0.25) {
+      const onBridge = rv.bridges.some((bz) => Math.abs(gy - bz) < 1.45);
+      if (!onBridge) return true;
+    }
+  }
   for (const b of zone.buildings) {
-    if (b.interact && b.interact.startsWith('train')) continue;
-    if (gx > b.x - 0.35 && gx < b.x + b.w - 0.05 && gy > b.y - 0.35 && gy < b.y + b.h - 0.05) return true;
+    if (gx > b.x - 0.35 && gx < b.x + b.w + 0.35 && gy > b.y - 0.35 && gy < b.y + b.h + 0.35) return true;
   }
   for (const p of zone.props) {
-    const rad = p.type === 'fountain' ? 1.15 : 0.52;
+    const rad = p.type === 'fountain' ? 1.5 : p.type === 'tree' ? 0.55 : 0.45;
     if (Math.hypot(gx - p.x, gy - p.y) < rad) return true;
   }
   return false;
@@ -193,25 +208,26 @@ function findNearbyInteraction() {
   const py = state.player.y;
   for (const w of wildEntities) {
     if (w.respawn > 0) continue;
-    if (Math.hypot(px - w.x, py - w.y) < 1.35) {
+    if (Math.hypot(px - w.x, py - w.y) < 1.55) {
       const sp = window.SPIRIT_SPECIES[w.species];
       return { label: `🎵 Rencontrer ${sp.name} (Niv.${w.lvl}) [E]`, run: () => startWildBattle(w) };
     }
   }
   for (const npc of zone.npcs) {
-    if (Math.hypot(px - npc.x, py - npc.y) < 1.35) {
+    if (Math.hypot(px - npc.x, py - npc.y) < 1.6) {
       return { label: `💬 Parler à ${npc.name.split(' ')[0]} [E]`, run: () => showDialogue(npc.icon, npc.name, npc.text) };
     }
   }
   for (const b of zone.buildings) {
-    const cx = b.x + b.w / 2 - 0.5;
-    const cy = b.y + b.h / 2 - 0.5;
-    if (Math.hypot(px - cx, py - cy) < Math.max(b.w, b.h) * 0.9 + 0.85) {
+    if (!b.interact) continue;
+    const cx = b.x + b.w / 2;
+    const cy = b.y + b.h / 2;
+    if (Math.hypot(px - cx, py - cy) < Math.max(b.w, b.h) * 0.65 + 1.4) {
       return { label: `${b.label} [E]`, run: () => triggerBuildingAction(b.interact) };
     }
   }
   for (const p of zone.props) {
-    if (p.interact && Math.hypot(px - p.x, py - p.y) < 1.3) {
+    if (p.interact && Math.hypot(px - p.x, py - p.y) < 1.55) {
       return { label: '💚 Borne de Soin Starlight [E]', run: () => triggerBuildingAction(p.interact) };
     }
   }
@@ -647,36 +663,56 @@ function drawHUD() {
   hudCtx.fillText(`${state.gems}`, gx + 14, 45);
   hudCtx.restore();
 
-  // Top-right: SEOUL PARK + Live Circular Minimap Radar
-  const mapCx = VW - 52;
-  const mapCy = 52;
-  const mapR = 36;
+  // Top-right: Live District Name + Detailed Minimap Radar
+  const mapCx = VW - 54;
+  const mapCy = 54;
+  const mapR = 38;
   hudCtx.save();
-  hudCtx.fillStyle = 'rgba(18, 16, 36, 0.78)';
+  hudCtx.fillStyle = 'rgba(18, 16, 36, 0.82)';
   hudCtx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
   hudCtx.lineWidth = 1.5;
-  hudCtx.beginPath(); hudCtx.roundRect(VW - 230, 24, 180, 46, 23); hudCtx.fill(); hudCtx.stroke();
+  hudCtx.beginPath(); hudCtx.roundRect(VW - 280, 24, 232, 48, 24); hudCtx.fill(); hudCtx.stroke();
   hudCtx.fillStyle = '#f8fafc';
-  hudCtx.font = '800 12px Outfit, sans-serif';
-  hudCtx.fillText(`🌙 ${zone.id === 'seoul' ? 'SEOUL PARK' : 'TOKYO NEON'}`, VW - 216, 44);
+  hudCtx.font = '800 11.5px Outfit, sans-serif';
+  hudCtx.textAlign = 'left';
+  hudCtx.fillText(`🌙 ${currentDistrict || zone.name}`, VW - 266, 44);
   hudCtx.fillStyle = '#cbd5e1';
-  hudCtx.font = '700 11px JetBrains Mono, monospace';
-  hudCtx.fillText(`21:45  •  🏅 ${state.badges.length}/2`, VW - 216, 60);
+  hudCtx.font = '700 10px JetBrains Mono, monospace';
+  hudCtx.fillText(`21:45 • 🏅 ${state.badges.length}/2 • [SHIFT]`, VW - 266, 60);
 
-  hudCtx.fillStyle = 'rgba(15, 20, 38, 0.9)';
-  hudCtx.beginPath(); hudCtx.arc(mapCx, mapCy, mapR, 0, Math.PI * 2); hudCtx.fill();
-  hudCtx.strokeStyle = 'rgba(226, 232, 240, 0.55)';
-  hudCtx.lineWidth = 2; hudCtx.stroke();
+  // Clipped Minimap showing River, Parks, Buildings & Wild Spirits!
+  hudCtx.save();
+  hudCtx.beginPath(); hudCtx.arc(mapCx, mapCy, mapR, 0, Math.PI * 2); hudCtx.fillStyle = 'rgba(15, 20, 38, 0.94)'; hudCtx.fill();
+  hudCtx.clip();
+  const scale = 2.1;
+  const toMini = (wx, wy) => ({ x: mapCx + (wx - state.player.x) * scale, y: mapCy + (wy - state.player.y) * scale });
 
+  if (zone.river) {
+    const rp = toMini(zone.river.x, 0);
+    hudCtx.fillStyle = 'rgba(14, 165, 233, 0.55)';
+    hudCtx.fillRect(rp.x, mapCy - mapR, zone.river.w * scale, mapR * 2);
+  }
+  (zone.parks || []).forEach((pk) => {
+    const pp = toMini(pk.x, pk.y);
+    hudCtx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+    hudCtx.fillRect(pp.x, pp.y, pk.w * scale, pk.h * scale);
+  });
+  zone.buildings.forEach((b) => {
+    const bp = toMini(b.x, b.y);
+    hudCtx.fillStyle = b.style === 'arena' ? '#f472b6' : '#a855f7';
+    hudCtx.fillRect(bp.x, bp.y, b.w * scale, b.h * scale);
+  });
   wildEntities.forEach((w) => {
     if (w.respawn > 0) return;
-    const dx = ((w.x - state.player.x) / zone.size) * mapR * 1.6;
-    const dy = ((w.y - state.player.y) / zone.size) * mapR * 1.6;
-    if (Math.hypot(dx, dy) < mapR - 5) {
-      hudCtx.fillStyle = '#fbbf24';
-      hudCtx.beginPath(); hudCtx.arc(mapCx + dx, mapCy + dy, 2.8, 0, Math.PI * 2); hudCtx.fill();
-    }
+    const wp = toMini(w.x, w.y);
+    hudCtx.fillStyle = '#fbbf24';
+    hudCtx.beginPath(); hudCtx.arc(wp.x, wp.y, 2.5, 0, Math.PI * 2); hudCtx.fill();
   });
+  hudCtx.restore();
+
+  hudCtx.strokeStyle = 'rgba(226, 232, 240, 0.6)';
+  hudCtx.lineWidth = 2;
+  hudCtx.beginPath(); hudCtx.arc(mapCx, mapCy, mapR, 0, Math.PI * 2); hudCtx.stroke();
   hudCtx.fillStyle = '#ffffff';
   hudCtx.beginPath();
   hudCtx.moveTo(mapCx, mapCy - 6); hudCtx.lineTo(mapCx + 4.5, mapCy + 5); hudCtx.lineTo(mapCx - 4.5, mapCy + 5);
@@ -688,6 +724,22 @@ function drawHUD() {
   hudCtx.textAlign = 'center';
   hudCtx.fillText('N', mapCx, mapCy - mapR + 3);
   hudCtx.restore();
+
+  // Pokémon-style District Transition Banner
+  if (districtToastTimer > 0) {
+    districtToastTimer--;
+    hudCtx.save();
+    hudCtx.globalAlpha = Math.min(1, districtToastTimer / 25);
+    hudCtx.fillStyle = 'rgba(14, 10, 34, 0.88)';
+    hudCtx.strokeStyle = '#fbbf24';
+    hudCtx.lineWidth = 1.5;
+    hudCtx.beginPath(); hudCtx.roundRect(VW / 2 - 145, 22, 290, 36, 18); hudCtx.fill(); hudCtx.stroke();
+    hudCtx.fillStyle = '#fef3c7';
+    hudCtx.font = '800 13px Outfit, sans-serif';
+    hudCtx.textAlign = 'center';
+    hudCtx.fillText(`✦ ${currentDistrict} ✦`, VW / 2, 45);
+    hudCtx.restore();
+  }
 
   // Bottom-left: XP bar
   hudCtx.save();
@@ -707,21 +759,23 @@ function drawHUD() {
 function loop() {
   tick++;
   let isWalking = false;
+  const isSprinting = !!keys['shift'];
 
   if (mode === 'explore') {
     let sx = 0, sy = 0;
     if (keys['arrowleft'] || keys['q'] || keys['a']) sx -= 1;
     if (keys['arrowright'] || keys['d']) sx += 1;
-    if (keys['arrowup'] || keys['z'] || keys['w']) sy -= 1;
-    if (keys['arrowdown'] || keys['s']) sy += 1;
+    if (keys['arrowup'] || keys['z'] || keys['w']) sy += 1;
+    if (keys['arrowdown'] || keys['s']) sy -= 1;
 
-    const spd = 0.075;
+    const spd = isSprinting ? 0.165 : 0.11;
     let dx = 0, dy = 0;
     if (sx !== 0 || sy !== 0) {
       walkTarget = null;
-      // Convert screen direction to 3D isometric (X, Z) axes!
-      dx = sx + sy;
-      dy = sy - sx;
+      // Exact camera-projected screen movement!
+      const { fwd, right } = scene3d.getScreenMoveVectors();
+      dx = fwd.x * sy + right.x * sx;
+      dy = fwd.z * sy + right.z * sx;
       const len = Math.hypot(dx, dy) || 1;
       dx = (dx / len) * spd;
       dy = (dy / len) * spd;
@@ -729,7 +783,7 @@ function loop() {
       const tx = walkTarget.x - state.player.x;
       const ty = walkTarget.y - state.player.y;
       const d = Math.hypot(tx, ty);
-      if (d > 0.14) {
+      if (d > 0.2) {
         dx = (tx / d) * spd;
         dy = (ty / d) * spd;
       } else {
@@ -744,16 +798,24 @@ function loop() {
       if (!isBlocked(state.player.x, state.player.y + dy)) state.player.y += dy;
     }
 
+    // Track current district & trigger river crossing quest
+    const distName = getDistrictName(state.player.x, state.player.y);
+    if (distName !== currentDistrict) {
+      currentDistrict = distName;
+      districtToastTimer = 110;
+    }
+    if (zone.id === 'seoul' && state.player.x > 39) checkQuest('q_river');
+
     const cd = Math.hypot(state.player.x - companionPos.x, state.player.y - companionPos.y);
-    if (cd > 1.05) {
-      companionPos.x += (state.player.x - companionPos.x) * 0.075;
-      companionPos.y += (state.player.y - companionPos.y) * 0.075;
+    if (cd > 1.15) {
+      companionPos.x += (state.player.x - companionPos.x) * 0.085;
+      companionPos.y += (state.player.y - companionPos.y) * 0.085;
     }
 
     wildEntities.forEach((w) => {
       if (w.respawn > 0) { w.respawn--; return; }
-      w.x = w.homeX + Math.sin(tick * 0.02 + w.phase) * 0.45;
-      w.y = w.homeY + Math.cos(tick * 0.022 + w.phase) * 0.45;
+      w.x = w.homeX + Math.sin(tick * 0.018 + w.phase) * 0.6;
+      w.y = w.homeY + Math.cos(tick * 0.02 + w.phase) * 0.6;
     });
 
     nearbyAction = findNearbyInteraction();
@@ -771,6 +833,8 @@ function loop() {
     playerPos: state.player,
     playerAngle,
     isWalking,
+    isSprinting,
+    walkTarget,
     companionPos,
     leadSpecies: lead ? lead.speciesId : 'whale',
     skinAura: skin.aura,
